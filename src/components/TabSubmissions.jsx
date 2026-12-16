@@ -4,39 +4,51 @@ import TableSubmissions from "./TableSubmissions";
 import { useSelector } from "react-redux";
 import Profile from "./Profile/Profile";
 import { useViewerProblems } from "../hooks/useViewerProblems";
-import { useMemo, useState, useEffect } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { EyeNoneIcon, EyeOpenIcon } from "@radix-ui/react-icons";
-import FilterModal from "./FilterModal";
+import FilterModal from "./Filters/FilterModal";
 import { useDispatch } from "react-redux";
 import { fetchProblems } from "../context/problemset/problemsetSlice";
+import { matchesFilters } from "../utils/problemFilters";
 
 export default function TabSubmissions() {
   const dispatch = useDispatch();
   const { problemsSolved, correctSubmissions, skippedSubmissions } =
     useSelector((store) => store.user);
-  const { filters } = useSelector((store) => store.problemset);
+  const { filters, problems } = useSelector((store) => store.problemset);
   const { isSolved } = useViewerProblems();
   const [maskRating, setMaskRating] = useState(false);
 
   useEffect(() => { dispatch(fetchProblems()); }, [dispatch]);
 
-  function applyFilters(data) {
-    return data.filter((it) => {
-      if (it.rating) {
-        if (it.rating < filters.minRating || it.rating > filters.maxRating) return false;
-      }
-      if (filters.tags !== null) {
-        if (!it.tags.some((t) => filters.tags.includes(t))) return false;
-      }
-      if (filters.solveStatus === "solved"   && !isSolved(it.contestId, it.index)) return false;
-      if (filters.solveStatus === "unsolved" &&  isSolved(it.contestId, it.index)) return false;
-      return true;
-    });
-  }
+  // Submissions carry no solve count, so look it up in the problemset.
+  const solvedCounts = useMemo(
+    () =>
+      new Map(problems.map((p) => [`${p.contestId}-${p.index}`, p.solvedCount])),
+    [problems],
+  );
 
-  const filteredSolved   = useMemo(() => applyFilters(problemsSolved),    [problemsSolved,    filters, isSolved]);
-  const filteredCorrect  = useMemo(() => applyFilters(correctSubmissions), [correctSubmissions, filters, isSolved]);
-  const filteredSkipped  = useMemo(() => applyFilters(skippedSubmissions), [skippedSubmissions, filters, isSolved]);
+  const applyFilters = useCallback(
+    (submissions) =>
+      submissions.filter((it) => {
+        const solvedCount = solvedCounts.get(`${it.contestId}-${it.index}`);
+        return matchesFilters({ ...it, solvedCount }, filters, isSolved);
+      }),
+    [solvedCounts, filters, isSolved],
+  );
+
+  const filteredSolved = useMemo(
+    () => applyFilters(problemsSolved),
+    [applyFilters, problemsSolved],
+  );
+  const filteredCorrect = useMemo(
+    () => applyFilters(correctSubmissions),
+    [applyFilters, correctSubmissions],
+  );
+  const filteredSkipped = useMemo(
+    () => applyFilters(skippedSubmissions),
+    [applyFilters, skippedSubmissions],
+  );
 
   return (
     <div>

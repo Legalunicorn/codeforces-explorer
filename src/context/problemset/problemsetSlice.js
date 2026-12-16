@@ -1,14 +1,15 @@
 // src/context/problemset/problemsetSlice.js
 import { createSlice } from "@reduxjs/toolkit";
+import { defaultFilters, restoreFilters } from "../../utils/problemFilters";
 
 const STORAGE_KEY = "cfe-problemset-filters";
 
 function loadFilters() {
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) return JSON.parse(saved);
-  } catch {}
-  return null;
+    return restoreFilters(JSON.parse(localStorage.getItem(STORAGE_KEY)));
+  } catch {
+    return defaultFilters;
+  }
 }
 
 function saveFilters(filters) {
@@ -17,25 +18,13 @@ function saveFilters(filters) {
   } catch {}
 }
 
-export const defaultFilters = {
-  minRating:   800,
-  maxRating:   3500,
-  tags:        null,
-  solveStatus: "all",
-  hideUnrated: false,
-};
-
-const savedFilters = loadFilters();
-
 const initialState = {
   problems:      [],
   allTags:       [],
   contestNames:  {}, // contestId -> contestName
   isLoading:     false,
   errorMsg:      "",
-  filters: savedFilters
-    ? { ...defaultFilters, ...savedFilters }
-    : defaultFilters,
+  filters:       loadFilters(),
 };
 
 const problemsetSlice = createSlice({

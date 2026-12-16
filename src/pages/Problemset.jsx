@@ -10,9 +10,10 @@ import { useViewerProblems } from "../hooks/useViewerProblems";
 import CenteredLoader from "../ui/CenteredLoader";
 import ErrorPage from "./ErrorPage";
 import Pagination from "../components/Pagination";
-import FilterModal from "../components/FilterModal";
+import FilterModal from "../components/Filters/FilterModal";
 import ProblemTable from "../components/Problemset/ProblemTable";
 import { Button } from "@radix-ui/themes";
+import { matchesFilters } from "../utils/problemFilters";
 import {
   clampPageNo,
   createProblemsetSearchParams,
@@ -58,23 +59,10 @@ export default function Problemset() {
     setSortDir("default");
   }
 
-  const filtered = useMemo(() => {
-    return problems.filter((p) => {
-      if (filters.hideUnrated && !p.rating) return false;
-      if (p.rating) {
-        if (p.rating < filters.minRating || p.rating > filters.maxRating)
-          return false;
-      }
-      if (filters.tags !== null) {
-        if (!p.tags.some((t) => filters.tags.includes(t))) return false;
-      }
-      if (filters.solveStatus === "solved" && !isSolved(p.contestId, p.index))
-        return false;
-      if (filters.solveStatus === "unsolved" && isSolved(p.contestId, p.index))
-        return false;
-      return true;
-    });
-  }, [problems, filters, isSolved]);
+  const filtered = useMemo(
+    () => problems.filter((p) => matchesFilters(p, filters, isSolved)),
+    [problems, filters, isSolved],
+  );
 
   const sorted = useMemo(() => {
     let list = [...filtered];
