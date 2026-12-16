@@ -10,24 +10,7 @@ import Pagination from "./Pagination";
 import { ratingColor } from "../utils/ratingColor";
 import { useMarkedProblems } from "../hooks/useMarkedProblems";
 import ProblemStar from "./ProblemStar";
-
-// A fixed-width censored pill — same visual footprint regardless of tag text length
-function CensoredTag() {
-  return (
-    <span
-      style={{
-        display: "inline-block",
-        width: "4rem",
-        height: "1.1em",
-        backgroundColor: "#2a2a2a",
-        borderRadius: "3px",
-        border: "0.3px solid #363a3f",
-        margin: "0 2px",
-        verticalAlign: "middle",
-      }}
-    />
-  );
-}
+import CensoredTag from "./CensoredTag";
 
 export default function TableSubmissions({
   data,
