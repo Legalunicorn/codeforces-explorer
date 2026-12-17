@@ -7,7 +7,10 @@ import {
   setFilters,
 } from "../context/problemset/problemsetSlice";
 import { useHideRatings, useHideTags } from "../hooks/useHiddenColumns";
-import { useMarkedProblems, useStarredFilter } from "../hooks/useMarkedProblems";
+import {
+  useMarkedProblems,
+  useStarredFilter,
+} from "../hooks/useMarkedProblems";
 import { useViewerProblems } from "../hooks/useViewerProblems";
 import CenteredLoader from "../ui/CenteredLoader";
 import ErrorPage from "./ErrorPage";
