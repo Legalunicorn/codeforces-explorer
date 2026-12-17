@@ -28,6 +28,13 @@ export const DIV_TABS = [
 export const ALL_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 export const PAGE_SIZE = 50;
 
+/** UTC, so a shared link filters the same problems in every time zone. */
+export function contestYear(startTimeSeconds) {
+  return startTimeSeconds
+    ? new Date(startTimeSeconds * 1000).getUTCFullYear()
+    : undefined;
+}
+
 export function shortContestName(name) {
   const educationalRound = name.match(
     /educational\s+codeforces\s+round\s+#?(\d+)/i,

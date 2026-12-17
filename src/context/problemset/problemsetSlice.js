@@ -1,5 +1,6 @@
 // src/context/problemset/problemsetSlice.js
 import { createSlice } from "@reduxjs/toolkit";
+import { contestYear } from "../../utils/contests";
 import { defaultFilters, restoreFilters } from "../../utils/problemFilters";
 
 const STORAGE_KEY = "cfe-problemset-filters";
@@ -114,6 +115,7 @@ export function fetchProblems() {
           solvedCount: statsMap[`${p.contestId}-${p.index}`] ?? 0,
           // Annotate each problem with the resolved contest name
           contestName: contestNames[p.contestId] ?? `Contest ${p.contestId}`,
+          contestYear: contestYear(contestStartTimes[p.contestId]),
         }))
         .sort((a, b) => {
           if (b.contestId !== a.contestId) return b.contestId - a.contestId;

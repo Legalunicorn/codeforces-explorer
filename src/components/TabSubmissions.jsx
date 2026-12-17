@@ -11,6 +11,7 @@ import { EyeNoneIcon, EyeOpenIcon } from "@radix-ui/react-icons";
 import FilterModal from "./Filters/FilterModal";
 import { useDispatch } from "react-redux";
 import { fetchProblems } from "../context/problemset/problemsetSlice";
+import { contestYear } from "../utils/contests";
 import { matchesFilters } from "../utils/problemFilters";
 import { problemKey } from "../utils/problemLookup";
 
@@ -18,7 +19,9 @@ export default function TabSubmissions() {
   const dispatch = useDispatch();
   const { problemsSolved, correctSubmissions, skippedSubmissions } =
     useSelector((store) => store.user);
-  const { filters, problems } = useSelector((store) => store.problemset);
+  const { filters, problems, contestStartTimes } = useSelector(
+    (store) => store.problemset,
+  );
   const { isSolved, getSolveStatus } = useViewerProblems();
   const [, toggleMarked, isMarked] = useMarkedProblems();
   const [maskRating, toggleMaskRating] = useHideRatings();
@@ -38,9 +41,10 @@ export default function TabSubmissions() {
           ...it,
           name: it.problem,
           solvedCount: solvedCounts.get(problemKey(it)),
+          contestYear: contestYear(contestStartTimes[it.contestId]),
         }))
         .filter((it) => matchesFilters(it, filters, getSolveStatus)),
-    [solvedCounts, filters, getSolveStatus],
+    [solvedCounts, contestStartTimes, filters, getSolveStatus],
   );
 
   const { starredOnly } = filters;
