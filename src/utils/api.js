@@ -1,8 +1,12 @@
 // src/utils/api.js
 export const BASE_URL = "https://codeforces.com";
 
+// Without this Codeforces sometimes answers with Russian names, which breaks
+// name search and matching problems by name.
+const ENGLISH = "lang=en";
+
 export function USER_STATUS(username) {
-  return `${BASE_URL}/api/user.status?handle=${username}`;
+  return `${BASE_URL}/api/user.status?handle=${username}&${ENGLISH}`;
 }
 
 export function GET_SUBMISSIONS_BY_CONTEST(contestId, numberOfSubmissions) {
@@ -18,9 +22,9 @@ export function GET_RATING_GRAPH(username) {
 }
 
 export function GET_PROBLEMSET() {
-  return `${BASE_URL}/api/problemset.problems`;
+  return `${BASE_URL}/api/problemset.problems?${ENGLISH}`;
 }
 
 export function GET_CONTESTS() {
-  return `${BASE_URL}/api/contest.list?gym=false`;
+  return `${BASE_URL}/api/contest.list?gym=false&${ENGLISH}`;
 }
