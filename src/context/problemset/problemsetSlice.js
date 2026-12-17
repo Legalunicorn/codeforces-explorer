@@ -22,6 +22,7 @@ const initialState = {
   problems:      [],
   allTags:       [],
   contestNames:  {}, // contestId -> contestName
+  contestStartTimes: {}, // contestId -> start time in seconds
   isLoading:     false,
   errorMsg:      "",
   filters:       loadFilters(),
@@ -39,6 +40,7 @@ const problemsetSlice = createSlice({
       state.problems      = action.payload.problems;
       state.allTags       = action.payload.allTags;
       state.contestNames  = action.payload.contestNames ?? {};
+      state.contestStartTimes = action.payload.contestStartTimes ?? {};
       state.isLoading     = false;
     },
     setError(state, action) {
@@ -81,14 +83,16 @@ export function fetchProblems() {
       const problemsData = await problemsRes.json();
       if (problemsData.status !== "OK") throw new Error(problemsData.comment || "API error");
 
-      // Build a contestId -> name map from contest.list
+      // Build contestId -> name and start time maps from contest.list
       // It's okay if this fails — we fall back to "Contest {id}"
       const contestNames = {};
+      const contestStartTimes = {};
       if (contestsRes.ok) {
         const contestsData = await contestsRes.json();
         if (contestsData.status === "OK") {
           contestsData.result.forEach((c) => {
             contestNames[c.id] = c.name;
+            contestStartTimes[c.id] = c.startTimeSeconds;
           });
         }
       }
@@ -118,7 +122,7 @@ export function fetchProblems() {
 
       dispatch({
         type: "problemset/setProblems",
-        payload: { problems: merged, allTags, contestNames },
+        payload: { problems: merged, allTags, contestNames, contestStartTimes },
       });
     } catch (error) {
       dispatch({
