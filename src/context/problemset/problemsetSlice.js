@@ -70,7 +70,8 @@ function indexOrder(index) {
 
 export function fetchProblems() {
   return async function (dispatch, getState) {
-    if (getState().problemset.problems.length > 0) return;
+    const { problems: loaded, isLoading } = getState().problemset;
+    if (loaded.length > 0 || isLoading) return;
     dispatch({ type: "problemset/fetchingProblems" });
 
     try {
