@@ -16,9 +16,18 @@ import SolvedInput from "./SolvedInput";
 import TagPicker from "./TagPicker";
 
 const SOLVE_OPTIONS = [
-  { value: "all", label: "All" },
-  { value: "solved", label: "Solved" },
-  { value: "unsolved", label: "Unsolved" },
+  { value: "all", label: "All", color: "bg-[#1e3a5c] ring-[#2d5c8a]" },
+  { value: "solved", label: "Solved", color: "bg-[#1a5c35] ring-[#2d8a52]" },
+  {
+    value: "attempted",
+    label: "Attempted",
+    color: "bg-[#5c451a] ring-[#8a6a2d]",
+  },
+  {
+    value: "unsolved",
+    label: "Unsolved",
+    color: "bg-[#5c1a1a] ring-[#8a2d2d]",
+  },
 ];
 
 export default function FilterModal({ filteredCount, totalCount }) {
@@ -89,18 +98,14 @@ export default function FilterModal({ filteredCount, totalCount }) {
               <Text size="2" weight="medium" className="mb-2 block">
                 Solve Status
               </Text>
-              <div className="flex gap-2">
-                {SOLVE_OPTIONS.map(({ value, label }) => (
+              <div className="flex flex-wrap gap-2">
+                {SOLVE_OPTIONS.map(({ value, label, color }) => (
                   <button
                     key={value}
                     onClick={() => updateDraft({ solveStatus: value })}
                     className={`rounded px-3 py-1.5 text-xs font-semibold ring-1 transition-all duration-100 ${
                       draft.solveStatus === value
-                        ? value === "solved"
-                          ? "bg-[#1a5c35] text-white ring-[#2d8a52]"
-                          : value === "unsolved"
-                            ? "bg-[#5c1a1a] text-white ring-[#8a2d2d]"
-                            : "bg-[#1e3a5c] text-white ring-[#2d5c8a]"
+                        ? `text-white ${color}`
                         : "bg-[#1e1e1e] text-[#777] ring-[#333] hover:text-white"
                     }`}
                   >
