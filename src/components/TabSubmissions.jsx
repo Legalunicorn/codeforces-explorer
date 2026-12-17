@@ -11,6 +11,7 @@ import FilterModal from "./Filters/FilterModal";
 import { useDispatch } from "react-redux";
 import { fetchProblems } from "../context/problemset/problemsetSlice";
 import { matchesFilters } from "../utils/problemFilters";
+import { problemKey } from "../utils/problemLookup";
 
 export default function TabSubmissions() {
   const dispatch = useDispatch();
@@ -22,19 +23,21 @@ export default function TabSubmissions() {
 
   useEffect(() => { dispatch(fetchProblems()); }, [dispatch]);
 
-  // Submissions carry no solve count, so look it up in the problemset.
   const solvedCounts = useMemo(
-    () =>
-      new Map(problems.map((p) => [`${p.contestId}-${p.index}`, p.solvedCount])),
+    () => new Map(problems.map((p) => [problemKey(p), p.solvedCount])),
     [problems],
   );
 
+  // Submissions only carry part of the problem, so fill in what filters need.
   const applyFilters = useCallback(
     (submissions) =>
-      submissions.filter((it) => {
-        const solvedCount = solvedCounts.get(`${it.contestId}-${it.index}`);
-        return matchesFilters({ ...it, solvedCount }, filters, isSolved);
-      }),
+      submissions
+        .map((it) => ({
+          ...it,
+          name: it.problem,
+          solvedCount: solvedCounts.get(problemKey(it)),
+        }))
+        .filter((it) => matchesFilters(it, filters, isSolved)),
     [solvedCounts, filters, isSolved],
   );
 
