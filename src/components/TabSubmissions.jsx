@@ -18,7 +18,7 @@ export default function TabSubmissions() {
   const { problemsSolved, correctSubmissions, skippedSubmissions } =
     useSelector((store) => store.user);
   const { filters, problems } = useSelector((store) => store.problemset);
-  const { isSolved } = useViewerProblems();
+  const { isSolved, getSolveStatus } = useViewerProblems();
   const [maskRating, toggleMaskRating] = useHideRatings();
 
   useEffect(() => { dispatch(fetchProblems()); }, [dispatch]);
@@ -37,8 +37,8 @@ export default function TabSubmissions() {
           name: it.problem,
           solvedCount: solvedCounts.get(problemKey(it)),
         }))
-        .filter((it) => matchesFilters(it, filters, isSolved)),
-    [solvedCounts, filters, isSolved],
+        .filter((it) => matchesFilters(it, filters, getSolveStatus)),
+    [solvedCounts, filters, getSolveStatus],
   );
 
   const filteredSolved = useMemo(
