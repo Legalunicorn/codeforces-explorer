@@ -8,6 +8,7 @@ import { Button } from "@radix-ui/themes";
 import { useDispatch, useSelector } from "react-redux";
 import ContestTable from "../components/Contests/ContestTable";
 import { fetchProblems } from "../context/problemset/problemsetSlice";
+import { useHideRatings } from "../hooks/useHiddenColumns";
 import { useViewerProblems } from "../hooks/useViewerProblems";
 import CenteredLoader from "../ui/CenteredLoader";
 import { buildContests, DIV_TABS, PAGE_SIZE } from "../utils/contests";
@@ -105,7 +106,7 @@ export default function Contests() {
     (state) => state.problemset,
   );
   const { isSolved } = useViewerProblems();
-  const [maskRatings, setMaskRatings] = useState(false);
+  const [maskRatings, toggleMaskRatings] = useHideRatings();
   const [activeTab, setActiveTab] = useState(0);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(0);
@@ -166,7 +167,7 @@ export default function Contests() {
     <div className="mt-4 sm:mx-4 lg:mx-14">
       <ContestControls
         maskRatings={maskRatings}
-        onMaskRatingsChange={() => setMaskRatings((value) => !value)}
+        onMaskRatingsChange={toggleMaskRatings}
         contestCount={filteredContests.length}
         search={search}
         onSearchChange={setSearch}
