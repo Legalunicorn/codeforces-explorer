@@ -4,7 +4,7 @@ import TableSubmissions from "./TableSubmissions";
 import { useSelector } from "react-redux";
 import Profile from "./Profile/Profile";
 import { useHideRatings } from "../hooks/useHiddenColumns";
-import { useMarkedProblems } from "../hooks/useMarkedProblems";
+import { useMarkedProblems, useStarredFilter } from "../hooks/useMarkedProblems";
 import { useViewerProblems } from "../hooks/useViewerProblems";
 import { useCallback, useEffect, useMemo } from "react";
 import { EyeNoneIcon, EyeOpenIcon } from "@radix-ui/react-icons";
@@ -43,17 +43,27 @@ export default function TabSubmissions() {
     [solvedCounts, filters, getSolveStatus],
   );
 
-  const filteredSolved = useMemo(
-    () => applyFilters(problemsSolved),
-    [applyFilters, problemsSolved],
+  const { starredOnly } = filters;
+  const filteredSolved = useStarredFilter(
+    useMemo(() => applyFilters(problemsSolved), [applyFilters, problemsSolved]),
+    starredOnly,
+    isMarked,
   );
-  const filteredCorrect = useMemo(
-    () => applyFilters(correctSubmissions),
-    [applyFilters, correctSubmissions],
+  const filteredCorrect = useStarredFilter(
+    useMemo(
+      () => applyFilters(correctSubmissions),
+      [applyFilters, correctSubmissions],
+    ),
+    starredOnly,
+    isMarked,
   );
-  const filteredSkipped = useMemo(
-    () => applyFilters(skippedSubmissions),
-    [applyFilters, skippedSubmissions],
+  const filteredSkipped = useStarredFilter(
+    useMemo(
+      () => applyFilters(skippedSubmissions),
+      [applyFilters, skippedSubmissions],
+    ),
+    starredOnly,
+    isMarked,
   );
 
   const tableProps = {

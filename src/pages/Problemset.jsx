@@ -7,7 +7,7 @@ import {
   setFilters,
 } from "../context/problemset/problemsetSlice";
 import { useHideRatings, useHideTags } from "../hooks/useHiddenColumns";
-import { useMarkedProblems } from "../hooks/useMarkedProblems";
+import { useMarkedProblems, useStarredFilter } from "../hooks/useMarkedProblems";
 import { useViewerProblems } from "../hooks/useViewerProblems";
 import CenteredLoader from "../ui/CenteredLoader";
 import ErrorPage from "./ErrorPage";
@@ -62,10 +62,11 @@ export default function Problemset() {
     setSortDir("default");
   }
 
-  const filtered = useMemo(
+  const matching = useMemo(
     () => problems.filter((p) => matchesFilters(p, filters, getSolveStatus)),
     [problems, filters, getSolveStatus],
   );
+  const filtered = useStarredFilter(matching, filters.starredOnly, isMarked);
 
   const sorted = useMemo(() => {
     let list = [...filtered];
