@@ -4,6 +4,7 @@ import TableSubmissions from "./TableSubmissions";
 import { useSelector } from "react-redux";
 import Profile from "./Profile/Profile";
 import { useHideRatings } from "../hooks/useHiddenColumns";
+import { useMarkedProblems } from "../hooks/useMarkedProblems";
 import { useViewerProblems } from "../hooks/useViewerProblems";
 import { useCallback, useEffect, useMemo } from "react";
 import { EyeNoneIcon, EyeOpenIcon } from "@radix-ui/react-icons";
@@ -19,6 +20,7 @@ export default function TabSubmissions() {
     useSelector((store) => store.user);
   const { filters, problems } = useSelector((store) => store.problemset);
   const { isSolved, getSolveStatus } = useViewerProblems();
+  const [, toggleMarked, isMarked] = useMarkedProblems();
   const [maskRating, toggleMaskRating] = useHideRatings();
 
   useEffect(() => { dispatch(fetchProblems()); }, [dispatch]);
@@ -54,6 +56,13 @@ export default function TabSubmissions() {
     [applyFilters, skippedSubmissions],
   );
 
+  const tableProps = {
+    isSolved,
+    isMarked,
+    onToggleMarked: toggleMarked,
+    maskRating,
+  };
+
   return (
     <div>
       <div className="mb-3 flex items-center gap-3 flex-wrap">
@@ -82,14 +91,14 @@ export default function TabSubmissions() {
             <Profile />
           </Tabs.Content>
           <Tabs.Content value="psolved">
-            <TableSubmissions data={filteredSolved}   isSolved={isSolved} maskRating={maskRating} />
+            <TableSubmissions data={filteredSolved} {...tableProps} />
           </Tabs.Content>
           <Tabs.Content value="correct">
-            <TableSubmissions data={filteredCorrect}  isSolved={isSolved} maskRating={maskRating} />
+            <TableSubmissions data={filteredCorrect} {...tableProps} />
           </Tabs.Content>
           <Tabs.Content value="skipped">
             <Text size="2">
-              <TableSubmissions data={filteredSkipped} isSolved={isSolved} maskRating={maskRating} />
+              <TableSubmissions data={filteredSkipped} {...tableProps} />
             </Text>
           </Tabs.Content>
         </Box>

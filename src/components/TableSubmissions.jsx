@@ -8,7 +8,6 @@ import {
 } from "@radix-ui/react-icons";
 import Pagination from "./Pagination";
 import { ratingColor } from "../utils/ratingColor";
-import { useMarkedProblems } from "../hooks/useMarkedProblems";
 import ProblemStar from "./ProblemStar";
 import CensoredTag from "./CensoredTag";
 
@@ -24,10 +23,11 @@ function sortByRating(submissions, sortDir) {
 export default function TableSubmissions({
   data,
   isSolved,
+  isMarked,
+  onToggleMarked,
   maskRating = false,
   maskTags = true,
 }) {
-  const [, toggleMarked, isMarked] = useMarkedProblems();
   const [sortDir, setSortDir] = useState("default");
   const [pageSize, setPageSize] = useState(100);
   const [pageNo, setPageNo] = useState(0);
@@ -122,7 +122,7 @@ export default function TableSubmissions({
                   <ProblemStar
                     problemKey={`${it.contestId}-${it.index}`}
                     isStarred={starred}
-                    onToggle={toggleMarked}
+                    onToggle={onToggleMarked}
                   />
                 </Table.Cell>
                 <Table.Cell width={"1px"}>

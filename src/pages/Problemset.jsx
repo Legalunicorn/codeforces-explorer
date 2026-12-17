@@ -7,6 +7,7 @@ import {
   setFilters,
 } from "../context/problemset/problemsetSlice";
 import { useHideRatings, useHideTags } from "../hooks/useHiddenColumns";
+import { useMarkedProblems } from "../hooks/useMarkedProblems";
 import { useViewerProblems } from "../hooks/useViewerProblems";
 import CenteredLoader from "../ui/CenteredLoader";
 import ErrorPage from "./ErrorPage";
@@ -38,6 +39,7 @@ export default function Problemset() {
     (store) => store.problemset,
   );
   const { isSolved, getSolveStatus } = useViewerProblems();
+  const [, toggleMarked, isMarked] = useMarkedProblems();
   const [maskRating, toggleMaskRating] = useHideRatings();
   const [maskTags, toggleMaskTags] = useHideTags();
 
@@ -200,6 +202,8 @@ export default function Problemset() {
         problems={page}
         firstRowNumber={pageNo * pageSize + 1}
         isSolved={isSolved}
+        isMarked={isMarked}
+        onToggleMarked={toggleMarked}
         sortField={sortField}
         sortDir={sortDir}
         onSort={setSort}
