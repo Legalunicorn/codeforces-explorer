@@ -1,10 +1,12 @@
 // src/hooks/useViewerProblems.js
 //
 // Supports multiple comma-separated handles.
-// Every component sharing this hook sees the same solvedSet.
+// Every component sharing this hook sees the same solved problems.
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
+import { useSelector } from "react-redux";
 import { USER_STATUS } from "../utils/api";
+import { createProblemLookup } from "../utils/problemLookup";
 
 const STORAGE_KEY = "cfe-viewer-handle";
 
@@ -25,7 +27,8 @@ function joinHandles(handles) {
 
 // ── Module-level shared state ─────────────────────────────────────────────────
 let _rawInput     = localStorage.getItem(STORAGE_KEY) || "";   // raw string, e.g. "Hiroc, Tanny"
-let _solvedSet    = new Set();
+let _solved       = [];   // problems with an accepted submission
+let _tried        = [];   // problems with a rejected submission, solved or not
 let _isLoading    = false;
 let _error        = "";
 const _listeners  = new Set();
@@ -34,11 +37,16 @@ function _notify() {
   _listeners.forEach((fn) => fn());
 }
 
-async function _fetchSolved(rawInput) {
+function _toProblem({ contestId, problem }) {
+  return { contestId, index: problem.index, name: problem.name };
+}
+
+async function _fetchSubmissions(rawInput) {
   const handles = parseHandles(rawInput);
 
   if (handles.length === 0) {
-    _solvedSet = new Set();
+    _solved    = [];
+    _tried     = [];
     _isLoading = false;
     _error     = "";
     _notify();
@@ -61,21 +69,15 @@ async function _fetchSolved(rawInput) {
       })
     );
 
-    const solved = new Set();
-    results.forEach((data) => {
-      data.result.forEach((it) => {
-        if (it.verdict === "OK") {
-          solved.add(`${it.contestId}-${it.problem.index}`);
-        }
-      });
-    });
-
-    _solvedSet = solved;
+    const submissions = results.flatMap((data) => data.result);
+    _solved = submissions.filter((it) => it.verdict === "OK").map(_toProblem);
+    _tried  = submissions.filter((it) => it.verdict !== "OK").map(_toProblem);
   } catch (e) {
     _error = e instanceof TypeError && e.message === "Failed to fetch"
       ? "Network error or CF API is down."
       : e.message;
-    _solvedSet = new Set();
+    _solved = [];
+    _tried  = [];
   } finally {
     _isLoading = false;
     _notify();
@@ -83,7 +85,7 @@ async function _fetchSolved(rawInput) {
 }
 
 // Kick off a fetch on module load if handles were previously stored
-if (_rawInput) _fetchSolved(_rawInput);
+if (_rawInput) _fetchSubmissions(_rawInput);
 
 // ── Hook ──────────────────────────────────────────────────────────────────────
 export function useViewerProblems() {
@@ -105,13 +107,28 @@ export function useViewerProblems() {
       localStorage.removeItem(STORAGE_KEY);
     }
 
-    _fetchSolved(trimmed);
+    _fetchSubmissions(trimmed);
   }, []);
 
-  const isSolved = useCallback(
-    (contestId, index) => _solvedSet.has(`${contestId}-${index}`),
+  const contestStartTimes = useSelector(
+    (store) => store.problemset.contestStartTimes,
+  );
+  const isSolved = useMemo(
+    () => createProblemLookup(_solved, contestStartTimes),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [_solvedSet],
+    [_solved, contestStartTimes],
+  );
+  const isTried = useMemo(
+    () => createProblemLookup(_tried, contestStartTimes),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [_tried, contestStartTimes],
+  );
+  const getSolveStatus = useCallback(
+    (problem) => {
+      if (isSolved(problem)) return "solved";
+      return isTried(problem) ? "attempted" : "untouched";
+    },
+    [isSolved, isTried],
   );
 
   return {
@@ -122,7 +139,9 @@ export function useViewerProblems() {
     /** Number of active handles */
     handleCount: parseHandles(_rawInput).length,
     saveHandle,
+    /** These take a problem with contestId, index and name */
     isSolved,
+    getSolveStatus, // "solved", "attempted" or "untouched"
     isLoading: _isLoading,
     error:     _error,
   };

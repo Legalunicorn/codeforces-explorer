@@ -1,14 +1,17 @@
 // src/context/problemset/problemsetSlice.js
 import { createSlice } from "@reduxjs/toolkit";
+import { GET_CONTESTS, GET_PROBLEMSET } from "../../utils/api";
+import { contestYear } from "../../utils/contests";
+import { defaultFilters, restoreFilters } from "../../utils/problemFilters";
 
 const STORAGE_KEY = "cfe-problemset-filters";
 
 function loadFilters() {
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) return JSON.parse(saved);
-  } catch {}
-  return null;
+    return restoreFilters(JSON.parse(localStorage.getItem(STORAGE_KEY)));
+  } catch {
+    return defaultFilters;
+  }
 }
 
 function saveFilters(filters) {
@@ -17,25 +20,14 @@ function saveFilters(filters) {
   } catch {}
 }
 
-export const defaultFilters = {
-  minRating:   800,
-  maxRating:   3500,
-  tags:        null,
-  solveStatus: "all",
-  hideUnrated: false,
-};
-
-const savedFilters = loadFilters();
-
 const initialState = {
   problems:      [],
   allTags:       [],
   contestNames:  {}, // contestId -> contestName
+  contestStartTimes: {}, // contestId -> start time in seconds
   isLoading:     false,
   errorMsg:      "",
-  filters: savedFilters
-    ? { ...defaultFilters, ...savedFilters }
-    : defaultFilters,
+  filters:       loadFilters(),
 };
 
 const problemsetSlice = createSlice({
@@ -50,6 +42,7 @@ const problemsetSlice = createSlice({
       state.problems      = action.payload.problems;
       state.allTags       = action.payload.allTags;
       state.contestNames  = action.payload.contestNames ?? {};
+      state.contestStartTimes = action.payload.contestStartTimes ?? {};
       state.isLoading     = false;
     },
     setError(state, action) {
@@ -78,28 +71,31 @@ function indexOrder(index) {
 
 export function fetchProblems() {
   return async function (dispatch, getState) {
-    if (getState().problemset.problems.length > 0) return;
+    const { problems: loaded, isLoading } = getState().problemset;
+    if (loaded.length > 0 || isLoading) return;
     dispatch({ type: "problemset/fetchingProblems" });
 
     try {
       // Fetch problems and contest list in parallel
       const [problemsRes, contestsRes] = await Promise.all([
-        fetch("https://codeforces.com/api/problemset.problems"),
-        fetch("https://codeforces.com/api/contest.list?gym=false"),
+        fetch(GET_PROBLEMSET()),
+        fetch(GET_CONTESTS()),
       ]);
 
       if (!problemsRes.ok) throw new Error("Failed to fetch problemset");
       const problemsData = await problemsRes.json();
       if (problemsData.status !== "OK") throw new Error(problemsData.comment || "API error");
 
-      // Build a contestId -> name map from contest.list
+      // Build contestId -> name and start time maps from contest.list
       // It's okay if this fails — we fall back to "Contest {id}"
       const contestNames = {};
+      const contestStartTimes = {};
       if (contestsRes.ok) {
         const contestsData = await contestsRes.json();
         if (contestsData.status === "OK") {
           contestsData.result.forEach((c) => {
             contestNames[c.id] = c.name;
+            contestStartTimes[c.id] = c.startTimeSeconds;
           });
         }
       }
@@ -121,6 +117,7 @@ export function fetchProblems() {
           solvedCount: statsMap[`${p.contestId}-${p.index}`] ?? 0,
           // Annotate each problem with the resolved contest name
           contestName: contestNames[p.contestId] ?? `Contest ${p.contestId}`,
+          contestYear: contestYear(contestStartTimes[p.contestId]),
         }))
         .sort((a, b) => {
           if (b.contestId !== a.contestId) return b.contestId - a.contestId;
@@ -129,7 +126,7 @@ export function fetchProblems() {
 
       dispatch({
         type: "problemset/setProblems",
-        payload: { problems: merged, allTags, contestNames },
+        payload: { problems: merged, allTags, contestNames, contestStartTimes },
       });
     } catch (error) {
       dispatch({

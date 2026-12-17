@@ -3,40 +3,79 @@ import { Box, Tabs, Text, Button } from "@radix-ui/themes";
 import TableSubmissions from "./TableSubmissions";
 import { useSelector } from "react-redux";
 import Profile from "./Profile/Profile";
+import { useHideRatings } from "../hooks/useHiddenColumns";
+import { useMarkedProblems, useStarredFilter } from "../hooks/useMarkedProblems";
 import { useViewerProblems } from "../hooks/useViewerProblems";
-import { useMemo, useState, useEffect } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import { EyeNoneIcon, EyeOpenIcon } from "@radix-ui/react-icons";
-import FilterModal from "./FilterModal";
+import FilterModal from "./Filters/FilterModal";
 import { useDispatch } from "react-redux";
 import { fetchProblems } from "../context/problemset/problemsetSlice";
+import { contestYear } from "../utils/contests";
+import { matchesFilters } from "../utils/problemFilters";
+import { problemKey } from "../utils/problemLookup";
 
 export default function TabSubmissions() {
   const dispatch = useDispatch();
   const { problemsSolved, correctSubmissions, skippedSubmissions } =
     useSelector((store) => store.user);
-  const { filters } = useSelector((store) => store.problemset);
-  const { isSolved } = useViewerProblems();
-  const [maskRating, setMaskRating] = useState(false);
+  const { filters, problems, contestStartTimes } = useSelector(
+    (store) => store.problemset,
+  );
+  const { isSolved, getSolveStatus } = useViewerProblems();
+  const [, toggleMarked, isMarked] = useMarkedProblems();
+  const [maskRating, toggleMaskRating] = useHideRatings();
 
   useEffect(() => { dispatch(fetchProblems()); }, [dispatch]);
 
-  function applyFilters(data) {
-    return data.filter((it) => {
-      if (it.rating) {
-        if (it.rating < filters.minRating || it.rating > filters.maxRating) return false;
-      }
-      if (filters.tags !== null) {
-        if (!it.tags.some((t) => filters.tags.includes(t))) return false;
-      }
-      if (filters.solveStatus === "solved"   && !isSolved(it.contestId, it.index)) return false;
-      if (filters.solveStatus === "unsolved" &&  isSolved(it.contestId, it.index)) return false;
-      return true;
-    });
-  }
+  const solvedCounts = useMemo(
+    () => new Map(problems.map((p) => [problemKey(p), p.solvedCount])),
+    [problems],
+  );
 
-  const filteredSolved   = useMemo(() => applyFilters(problemsSolved),    [problemsSolved,    filters, isSolved]);
-  const filteredCorrect  = useMemo(() => applyFilters(correctSubmissions), [correctSubmissions, filters, isSolved]);
-  const filteredSkipped  = useMemo(() => applyFilters(skippedSubmissions), [skippedSubmissions, filters, isSolved]);
+  // Submissions only carry part of the problem, so fill in what filters need.
+  const applyFilters = useCallback(
+    (submissions) =>
+      submissions
+        .map((it) => ({
+          ...it,
+          name: it.problem,
+          solvedCount: solvedCounts.get(problemKey(it)),
+          contestYear: contestYear(contestStartTimes[it.contestId]),
+        }))
+        .filter((it) => matchesFilters(it, filters, getSolveStatus)),
+    [solvedCounts, contestStartTimes, filters, getSolveStatus],
+  );
+
+  const { starredOnly } = filters;
+  const filteredSolved = useStarredFilter(
+    useMemo(() => applyFilters(problemsSolved), [applyFilters, problemsSolved]),
+    starredOnly,
+    isMarked,
+  );
+  const filteredCorrect = useStarredFilter(
+    useMemo(
+      () => applyFilters(correctSubmissions),
+      [applyFilters, correctSubmissions],
+    ),
+    starredOnly,
+    isMarked,
+  );
+  const filteredSkipped = useStarredFilter(
+    useMemo(
+      () => applyFilters(skippedSubmissions),
+      [applyFilters, skippedSubmissions],
+    ),
+    starredOnly,
+    isMarked,
+  );
+
+  const tableProps = {
+    isSolved,
+    isMarked,
+    onToggleMarked: toggleMarked,
+    maskRating,
+  };
 
   return (
     <div>
@@ -46,7 +85,7 @@ export default function TabSubmissions() {
           size="1"
           variant={maskRating ? "solid" : "soft"}
           color={maskRating ? "amber" : "gray"}
-          onClick={() => setMaskRating((v) => !v)}
+          onClick={toggleMaskRating}
         >
           {maskRating ? <EyeNoneIcon width={13} height={13} /> : <EyeOpenIcon width={13} height={13} />}
           {maskRating ? "Ratings hidden" : "Hide ratings"}
@@ -66,14 +105,14 @@ export default function TabSubmissions() {
             <Profile />
           </Tabs.Content>
           <Tabs.Content value="psolved">
-            <TableSubmissions data={filteredSolved}   isSolved={isSolved} maskRating={maskRating} />
+            <TableSubmissions data={filteredSolved} {...tableProps} />
           </Tabs.Content>
           <Tabs.Content value="correct">
-            <TableSubmissions data={filteredCorrect}  isSolved={isSolved} maskRating={maskRating} />
+            <TableSubmissions data={filteredCorrect} {...tableProps} />
           </Tabs.Content>
           <Tabs.Content value="skipped">
             <Text size="2">
-              <TableSubmissions data={filteredSkipped} isSolved={isSolved} maskRating={maskRating} />
+              <TableSubmissions data={filteredSkipped} {...tableProps} />
             </Text>
           </Tabs.Content>
         </Box>

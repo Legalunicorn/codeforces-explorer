@@ -1,12 +1,29 @@
-import { defaultFilters } from "../context/problemset/problemsetSlice";
+import {
+  defaultFilters,
+  orderRanges,
+  RATING_MAX,
+  RATING_MIN,
+} from "./problemFilters";
 
-const RATING_MIN = 800;
-const RATING_MAX = 3500;
 const DEFAULT_PAGE_SIZE = 100;
 const UNPAGINATED_PAGE_SIZE = 100000;
 const SORT_FIELDS = new Set(["rating", "solvedCount"]);
 const SORT_DIRECTIONS = new Set(["asc", "desc"]);
-const SOLVE_STATUSES = new Set(["all", "solved", "unsolved"]);
+const SOLVE_STATUSES = new Set(["all", "solved", "attempted", "unsolved"]);
+const FILTER_PARAMETERS = [
+  "filters",
+  "min",
+  "max",
+  "minsolved",
+  "maxsolved",
+  "minyear",
+  "maxyear",
+  "tag",
+  "exclude",
+  "status",
+  "unrated",
+  "starred",
+];
 
 function parsePositiveInteger(value, fallback) {
   const number = Number.parseInt(value, 10);
@@ -18,17 +35,19 @@ function normalizeRating(value, fallback) {
   return Math.max(RATING_MIN, Math.min(RATING_MAX, rating));
 }
 
+function parseLimit(value) {
+  const limit = Number.parseInt(value, 10);
+  return Number.isSafeInteger(limit) && limit >= 0 ? limit : null;
+}
+
 function hasFilterParameters(searchParams) {
-  return ["filters", "min", "max", "tag", "status", "unrated"].some(
-    (parameter) => searchParams.has(parameter),
-  );
+  return FILTER_PARAMETERS.some((parameter) => searchParams.has(parameter));
 }
 
 export function readProblemsetUrlState(searchParams) {
   const sortField = searchParams.get("sort");
   const sortDirection = searchParams.get("dir");
   const solveStatus = searchParams.get("status");
-  const tags = searchParams.getAll("tag");
 
   const minRating = normalizeRating(
     searchParams.get("min"),
@@ -49,15 +68,21 @@ export function readProblemsetUrlState(searchParams) {
         : "default",
     orderDir: searchParams.get("order") === "desc" ? "desc" : "asc",
     filters: hasFilterParameters(searchParams)
-      ? {
+      ? orderRanges({
           minRating: Math.min(minRating, maxRating),
           maxRating: Math.max(minRating, maxRating),
-          tags: searchParams.has("tag") ? tags.filter(Boolean) : null,
+          minSolved: parseLimit(searchParams.get("minsolved")),
+          maxSolved: parseLimit(searchParams.get("maxsolved")),
+          minYear: parseLimit(searchParams.get("minyear")),
+          maxYear: parseLimit(searchParams.get("maxyear")),
+          includeTags: searchParams.getAll("tag").filter(Boolean),
+          excludeTags: searchParams.getAll("exclude").filter(Boolean),
           solveStatus: SOLVE_STATUSES.has(solveStatus)
             ? solveStatus
             : defaultFilters.solveStatus,
           hideUnrated: searchParams.get("unrated") === "1",
-        }
+          starredOnly: searchParams.get("starred") === "1",
+        })
       : null,
   };
 }
@@ -89,13 +114,20 @@ export function createProblemsetSearchParams({
     searchParams.set("min", String(filters.minRating));
   if (filters.maxRating !== defaultFilters.maxRating)
     searchParams.set("max", String(filters.maxRating));
-  if (filters.tags !== null) {
-    if (filters.tags.length === 0) searchParams.append("tag", "");
-    else filters.tags.forEach((tag) => searchParams.append("tag", tag));
-  }
+  if (filters.minSolved !== null)
+    searchParams.set("minsolved", String(filters.minSolved));
+  if (filters.maxSolved !== null)
+    searchParams.set("maxsolved", String(filters.maxSolved));
+  if (filters.minYear !== null)
+    searchParams.set("minyear", String(filters.minYear));
+  if (filters.maxYear !== null)
+    searchParams.set("maxyear", String(filters.maxYear));
+  filters.includeTags.forEach((tag) => searchParams.append("tag", tag));
+  filters.excludeTags.forEach((tag) => searchParams.append("exclude", tag));
   if (filters.solveStatus !== defaultFilters.solveStatus)
     searchParams.set("status", filters.solveStatus);
   if (filters.hideUnrated) searchParams.set("unrated", "1");
+  if (filters.starredOnly) searchParams.set("starred", "1");
 
   return searchParams;
 }
