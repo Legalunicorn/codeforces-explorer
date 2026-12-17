@@ -1,8 +1,13 @@
 import { MagnifyingGlassIcon } from "@radix-ui/react-icons";
 import { Code, TextField } from "@radix-ui/themes";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { toast } from "sonner";
 import { useNavigate, useParams } from "react-router-dom";
+import { fetchProblems } from "../context/problemset/problemsetSlice";
+import { searchProblems } from "../utils/problemSearch";
+import { problemUrl } from "../utils/problemUrl";
+import ProblemSuggestions from "./ProblemSuggestions";
 
 export default function SearchBar() {
   function extractIdAndIndex(url) {
@@ -19,6 +24,15 @@ export default function SearchBar() {
   const inputRef = useRef(null);
   const navigate = useNavigate();
 
+  const dispatch = useDispatch();
+  const problems = useSelector((store) => store.problemset.problems);
+  const [isOpen, setIsOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const suggestions = useMemo(
+    () => (isOpen ? searchProblems(problems, searchText) : []),
+    [isOpen, problems, searchText],
+  );
+
   // Sync the search bar text with the current route params.
   // Only runs when the route actually changes, never triggers navigation.
   useEffect(() => {
@@ -28,13 +42,56 @@ export default function SearchBar() {
   }, [x.contest, x.id, x.index]);
 
   const handleSearchChange = (event) => {
-    setSearchText(event.target.value);
+    const text = event.target.value;
+    setSearchText(text);
+    setIsOpen(true);
+    // Handles have no spaces, so text with one can only be a problem name.
+    setActiveIndex(/\s/.test(text.trim()) ? 0 : -1);
   };
 
-  const handleSearchText = useCallback(
-    function handleSearchText(text) {
-      const trimmed = text.trim();
-      if (trimmed === "") {
+  function moveActive(step) {
+    const last = suggestions.length - 1;
+    setActiveIndex((index) => Math.max(-1, Math.min(last, index + step)));
+  }
+
+  function handleKeyDown(event) {
+    if (event.key === "Enter") {
+      const problem = suggestions[activeIndex];
+      setIsOpen(false);
+      if (problem) window.open(problemUrl(problem), "_blank", "noreferrer");
+      else handleSearchText(searchText);
+    } else if (event.key === "Escape") {
+      setIsOpen(false);
+    } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      if (suggestions.length === 0) return;
+      event.preventDefault();
+      moveActive(event.key === "ArrowDown" ? 1 : -1);
+    }
+  }
+
+  function handleSearchText(text) {
+    const trimmed = text.trim();
+    if (trimmed === "") {
+      toast.error("Invalid search query", {
+        icon: <MagnifyingGlassIcon height="16" width="16" color="#ffffff" />,
+        description: "Please enter a valid search query",
+      });
+      return;
+    }
+
+    if (trimmed.indexOf("/") === -1) {
+      // Username search
+      // If we're already on this user's page, force a refresh; otherwise navigate.
+      const onSamePage = window.location.pathname === `/user/${trimmed}`;
+      if (onSamePage) {
+        navigate(0);
+      } else {
+        navigate(`/user/${trimmed}`);
+      }
+    } else {
+      // Problem search
+      const problem = extractIdAndIndex(trimmed);
+      if (problem === null) {
         toast.error("Invalid search query", {
           icon: <MagnifyingGlassIcon height="16" width="16" color="#ffffff" />,
           description: "Please enter a valid search query",
@@ -42,49 +99,18 @@ export default function SearchBar() {
         return;
       }
 
-      if (trimmed.indexOf("/") === -1) {
-        // Username search
-        // If we're already on this user's page, force a refresh; otherwise navigate.
-        const onSamePage =
-          window.location.pathname === `/user/${trimmed}`;
-        if (onSamePage) {
-          navigate(0);
-        } else {
-          navigate(`/user/${trimmed}`);
-        }
+      const target = `/problem/${problem.number}/${problem.index}`;
+      const onSamePage = window.location.pathname === target;
+      if (onSamePage) {
+        navigate(0);
       } else {
-        // Problem search
-        const problem = extractIdAndIndex(trimmed);
-        if (problem === null) {
-          toast.error("Invalid search query", {
-            icon: (
-              <MagnifyingGlassIcon height="16" width="16" color="#ffffff" />
-            ),
-            description: "Please enter a valid search query",
-          });
-          return;
-        }
-
-        const target = `/problem/${problem.number}/${problem.index}`;
-        const onSamePage = window.location.pathname === target;
-        if (onSamePage) {
-          navigate(0);
-        } else {
-          navigate(target);
-        }
+        navigate(target);
       }
-    },
-    [navigate],
-  );
+    }
+  }
 
   useEffect(() => {
     const handleKeyPress = (event) => {
-      if (
-        event.key === "Enter" &&
-        inputRef.current === document.activeElement
-      ) {
-        handleSearchText(searchText);
-      }
       if (event.ctrlKey && event.key === "k") {
         event.preventDefault();
         inputRef.current.select();
@@ -97,13 +123,16 @@ export default function SearchBar() {
     return () => {
       document.removeEventListener("keydown", handleKeyPress);
     };
-  }, [handleSearchText, searchText]);
+  }, []);
 
   return (
-    <div>
+    <div className="relative">
       <TextField.Root
         placeholder={"Search for a user / problem"}
         onInput={handleSearchChange}
+        onKeyDown={handleKeyDown}
+        onFocus={() => dispatch(fetchProblems())}
+        onBlur={() => setIsOpen(false)}
         ref={inputRef}
         type="text"
         value={searchText}
@@ -123,6 +152,11 @@ export default function SearchBar() {
           </Code>
         </TextField.Slot>
       </TextField.Root>
+      <ProblemSuggestions
+        problems={suggestions}
+        activeIndex={activeIndex}
+        onSelect={() => setIsOpen(false)}
+      />
     </div>
   );
 }
