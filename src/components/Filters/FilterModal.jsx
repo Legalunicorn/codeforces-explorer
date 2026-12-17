@@ -14,6 +14,7 @@ import {
 import RatingInput from "./RatingInput";
 import SolvedInput from "./SolvedInput";
 import TagPicker from "./TagPicker";
+import ToggleButton from "./ToggleButton";
 
 const SOLVE_OPTIONS = [
   { value: "all", label: "All", color: "bg-[#1e3a5c] ring-[#2d5c8a]" },
@@ -116,6 +117,15 @@ export default function FilterModal({ filteredCount, totalCount }) {
             </div>
           )}
 
+          <div>
+            <ToggleButton
+              isOn={draft.starredOnly}
+              onToggle={() => updateDraft({ starredOnly: !draft.starredOnly })}
+            >
+              ★ Starred only
+            </ToggleButton>
+          </div>
+
           {/* ── Rating range ── */}
           <div>
             <Text size="2" weight="medium" className="mb-2 block">
@@ -154,18 +164,15 @@ export default function FilterModal({ filteredCount, totalCount }) {
               </Text>
             </div>
 
-            {/* ── Hide unrated toggle ── */}
             <div className="mt-3">
-              <button
-                onClick={() => updateDraft({ hideUnrated: !draft.hideUnrated })}
-                className={`rounded px-3 py-1.5 text-xs font-semibold ring-1 transition-all duration-100 ${
-                  draft.hideUnrated
-                    ? "bg-[#1a5c35] text-white ring-[#2d8a52]"
-                    : "bg-[#1e1e1e] text-[#777] ring-[#333] hover:text-white"
-                }`}
+              <ToggleButton
+                isOn={draft.hideUnrated}
+                onToggle={() =>
+                  updateDraft({ hideUnrated: !draft.hideUnrated })
+                }
               >
                 Hide problems without rating
-              </button>
+              </ToggleButton>
             </div>
           </div>
 
