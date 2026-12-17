@@ -1,6 +1,6 @@
 import {
   defaultFilters,
-  orderSolvedRange,
+  orderRanges,
   RATING_MAX,
   RATING_MIN,
 } from "./problemFilters";
@@ -16,6 +16,8 @@ const FILTER_PARAMETERS = [
   "max",
   "minsolved",
   "maxsolved",
+  "minyear",
+  "maxyear",
   "tag",
   "exclude",
   "status",
@@ -33,9 +35,9 @@ function normalizeRating(value, fallback) {
   return Math.max(RATING_MIN, Math.min(RATING_MAX, rating));
 }
 
-function parseSolvedCount(value) {
-  const count = Number.parseInt(value, 10);
-  return Number.isSafeInteger(count) && count >= 0 ? count : null;
+function parseLimit(value) {
+  const limit = Number.parseInt(value, 10);
+  return Number.isSafeInteger(limit) && limit >= 0 ? limit : null;
 }
 
 function hasFilterParameters(searchParams) {
@@ -66,11 +68,13 @@ export function readProblemsetUrlState(searchParams) {
         : "default",
     orderDir: searchParams.get("order") === "desc" ? "desc" : "asc",
     filters: hasFilterParameters(searchParams)
-      ? orderSolvedRange({
+      ? orderRanges({
           minRating: Math.min(minRating, maxRating),
           maxRating: Math.max(minRating, maxRating),
-          minSolved: parseSolvedCount(searchParams.get("minsolved")),
-          maxSolved: parseSolvedCount(searchParams.get("maxsolved")),
+          minSolved: parseLimit(searchParams.get("minsolved")),
+          maxSolved: parseLimit(searchParams.get("maxsolved")),
+          minYear: parseLimit(searchParams.get("minyear")),
+          maxYear: parseLimit(searchParams.get("maxyear")),
           includeTags: searchParams.getAll("tag").filter(Boolean),
           excludeTags: searchParams.getAll("exclude").filter(Boolean),
           solveStatus: SOLVE_STATUSES.has(solveStatus)
@@ -114,6 +118,10 @@ export function createProblemsetSearchParams({
     searchParams.set("minsolved", String(filters.minSolved));
   if (filters.maxSolved !== null)
     searchParams.set("maxsolved", String(filters.maxSolved));
+  if (filters.minYear !== null)
+    searchParams.set("minyear", String(filters.minYear));
+  if (filters.maxYear !== null)
+    searchParams.set("maxyear", String(filters.maxYear));
   filters.includeTags.forEach((tag) => searchParams.append("tag", tag));
   filters.excludeTags.forEach((tag) => searchParams.append("exclude", tag));
   if (filters.solveStatus !== defaultFilters.solveStatus)

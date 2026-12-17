@@ -7,7 +7,7 @@ import { useViewerProblems } from "../../hooks/useViewerProblems";
 import {
   countActiveFilters,
   defaultFilters,
-  orderSolvedRange,
+  orderRanges,
   RATING_MAX,
   RATING_MIN,
 } from "../../utils/problemFilters";
@@ -48,7 +48,7 @@ export default function FilterModal({ filteredCount, totalCount }) {
   }
 
   function applyFilters() {
-    dispatch(setFilters(orderSolvedRange(draft)));
+    dispatch(setFilters(orderRanges(draft)));
     setOpen(false);
   }
 
