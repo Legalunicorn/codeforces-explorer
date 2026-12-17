@@ -1,10 +1,12 @@
 // src/hooks/useViewerProblems.js
 //
 // Supports multiple comma-separated handles.
-// Every component sharing this hook sees the same solvedSet.
+// Every component sharing this hook sees the same solved problems.
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
+import { useSelector } from "react-redux";
 import { USER_STATUS } from "../utils/api";
+import { createProblemLookup } from "../utils/problemLookup";
 
 const STORAGE_KEY = "cfe-viewer-handle";
 
@@ -25,7 +27,7 @@ function joinHandles(handles) {
 
 // ── Module-level shared state ─────────────────────────────────────────────────
 let _rawInput     = localStorage.getItem(STORAGE_KEY) || "";   // raw string, e.g. "Hiroc, Tanny"
-let _solvedSet    = new Set();
+let _solved       = [];   // accepted problems, as { contestId, index, name }
 let _isLoading    = false;
 let _error        = "";
 const _listeners  = new Set();
@@ -38,7 +40,7 @@ async function _fetchSolved(rawInput) {
   const handles = parseHandles(rawInput);
 
   if (handles.length === 0) {
-    _solvedSet = new Set();
+    _solved    = [];
     _isLoading = false;
     _error     = "";
     _notify();
@@ -61,21 +63,19 @@ async function _fetchSolved(rawInput) {
       })
     );
 
-    const solved = new Set();
-    results.forEach((data) => {
-      data.result.forEach((it) => {
-        if (it.verdict === "OK") {
-          solved.add(`${it.contestId}-${it.problem.index}`);
-        }
-      });
-    });
-
-    _solvedSet = solved;
+    _solved = results
+      .flatMap((data) => data.result)
+      .filter((it) => it.verdict === "OK")
+      .map(({ contestId, problem }) => ({
+        contestId,
+        index: problem.index,
+        name: problem.name,
+      }));
   } catch (e) {
     _error = e instanceof TypeError && e.message === "Failed to fetch"
       ? "Network error or CF API is down."
       : e.message;
-    _solvedSet = new Set();
+    _solved = [];
   } finally {
     _isLoading = false;
     _notify();
@@ -108,10 +108,13 @@ export function useViewerProblems() {
     _fetchSolved(trimmed);
   }, []);
 
-  const isSolved = useCallback(
-    (contestId, index) => _solvedSet.has(`${contestId}-${index}`),
+  const contestStartTimes = useSelector(
+    (store) => store.problemset.contestStartTimes,
+  );
+  const isSolved = useMemo(
+    () => createProblemLookup(_solved, contestStartTimes),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [_solvedSet],
+    [_solved, contestStartTimes],
   );
 
   return {
@@ -122,6 +125,7 @@ export function useViewerProblems() {
     /** Number of active handles */
     handleCount: parseHandles(_rawInput).length,
     saveHandle,
+    /** Takes a problem with contestId, index and name */
     isSolved,
     isLoading: _isLoading,
     error:     _error,

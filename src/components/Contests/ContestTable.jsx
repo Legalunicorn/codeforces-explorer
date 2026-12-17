@@ -22,7 +22,7 @@ function ProblemCell({ problem, isSolved, maskRatings }) {
     problem.contestId > 10000
       ? `https://codeforces.com/problemset/gymProblem/${problem.contestId}/${problem.index}`
       : `https://codeforces.com/problemset/problem/${problem.contestId}/${problem.index}`;
-  const solved = isSolved(problem.contestId, problem.index);
+  const solved = isSolved(problem);
   const color = solved
     ? "#4ade80"
     : !maskRatings && problem.rating
@@ -110,7 +110,7 @@ function ProblemsCell({ problems, isSolved, maskRatings }) {
         }}
       >
         {problems.map((problem, index) => {
-          const solved = isSolved(problem.contestId, problem.index);
+          const solved = isSolved(problem);
           const color = solved
             ? "#4ade80"
             : !maskRatings && problem.rating
@@ -180,9 +180,7 @@ function ContestRow({
   columnCount,
 }) {
   const problems = Object.values(contest.problemList).flat();
-  const solvedCount = problems.filter((problem) =>
-    isSolved(problem.contestId, problem.index),
-  ).length;
+  const solvedCount = problems.filter(isSolved).length;
 
   return (
     <tr>

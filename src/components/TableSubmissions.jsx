@@ -118,7 +118,7 @@ export default function TableSubmissions({
 
         <Table.Body style={{ color: "#888888" }}>
           {page.map((it, index) => {
-            const done = isSolved(it.contestId, it.index);
+            const done = isSolved(it);
             const starred = isMarked(`${it.contestId}-${it.index}`);
 
             return (

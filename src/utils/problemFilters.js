@@ -58,9 +58,9 @@ function matchesTags({ tags }, { includeTags, excludeTags }) {
   );
 }
 
-function matchesSolveStatus({ contestId, index }, { solveStatus }, isSolved) {
+function matchesSolveStatus(problem, { solveStatus }, isSolved) {
   if (solveStatus === "all") return true;
-  return isSolved(contestId, index) === (solveStatus === "solved");
+  return isSolved(problem) === (solveStatus === "solved");
 }
 
 export function matchesFilters(problem, filters, isSolved) {

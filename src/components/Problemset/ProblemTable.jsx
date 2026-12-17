@@ -105,7 +105,7 @@ export default function ProblemTable({
                 key={key}
                 problem={problem}
                 rowNumber={firstRowNumber + index}
-                isDone={isSolved(problem.contestId, problem.index)}
+                isDone={isSolved(problem)}
                 isStarred={isMarked(key)}
                 onToggleStar={toggleMarked}
                 maskRating={maskRating}
