@@ -58,16 +58,21 @@ function matchesTags({ tags }, { includeTags, excludeTags }) {
   );
 }
 
-function matchesSolveStatus(problem, { solveStatus }, isSolved) {
+// "unsolved" covers every problem without an accepted submission, so it
+// includes the attempted ones.
+function matchesSolveStatus(problem, { solveStatus }, getSolveStatus) {
   if (solveStatus === "all") return true;
-  return isSolved(problem) === (solveStatus === "solved");
+  const status = getSolveStatus(problem);
+  return solveStatus === "unsolved"
+    ? status !== "solved"
+    : status === solveStatus;
 }
 
-export function matchesFilters(problem, filters, isSolved) {
+export function matchesFilters(problem, filters, getSolveStatus) {
   return (
     matchesRating(problem, filters) &&
     matchesSolvedCount(problem, filters) &&
     matchesTags(problem, filters) &&
-    matchesSolveStatus(problem, filters, isSolved)
+    matchesSolveStatus(problem, filters, getSolveStatus)
   );
 }

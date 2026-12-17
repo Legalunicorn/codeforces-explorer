@@ -37,7 +37,7 @@ export default function Problemset() {
   const { problems, isLoading, errorMsg, filters } = useSelector(
     (store) => store.problemset,
   );
-  const { isSolved } = useViewerProblems();
+  const { isSolved, getSolveStatus } = useViewerProblems();
   const [maskRating, toggleMaskRating] = useHideRatings();
   const [maskTags, toggleMaskTags] = useHideTags();
 
@@ -61,8 +61,8 @@ export default function Problemset() {
   }
 
   const filtered = useMemo(
-    () => problems.filter((p) => matchesFilters(p, filters, isSolved)),
-    [problems, filters, isSolved],
+    () => problems.filter((p) => matchesFilters(p, filters, getSolveStatus)),
+    [problems, filters, getSolveStatus],
   );
 
   const sorted = useMemo(() => {

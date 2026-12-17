@@ -9,7 +9,7 @@ const DEFAULT_PAGE_SIZE = 100;
 const UNPAGINATED_PAGE_SIZE = 100000;
 const SORT_FIELDS = new Set(["rating", "solvedCount"]);
 const SORT_DIRECTIONS = new Set(["asc", "desc"]);
-const SOLVE_STATUSES = new Set(["all", "solved", "unsolved"]);
+const SOLVE_STATUSES = new Set(["all", "solved", "attempted", "unsolved"]);
 const FILTER_PARAMETERS = [
   "filters",
   "min",
