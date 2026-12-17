@@ -1,4 +1,5 @@
 import { Code, Link } from "@radix-ui/themes";
+import { problemUrl } from "../../utils/problemUrl";
 import { ratingColor } from "../../utils/ratingColor";
 import CensoredTag from "../CensoredTag";
 import ProblemStar from "../ProblemStar";
@@ -8,11 +9,6 @@ const CELL_STYLE = {
   verticalAlign: "middle",
   overflow: "hidden",
 };
-
-function problemUrl({ contestId, index }) {
-  const section = contestId > 10000 ? "gymProblem" : "problem";
-  return `https://codeforces.com/problemset/${section}/${contestId}/${index}`;
-}
 
 function rowBackground(isDone, isStarred) {
   if (isDone) return "rgba(34, 197, 94, 0.07)";
