@@ -1,5 +1,6 @@
 // src/context/problemset/problemsetSlice.js
 import { createSlice } from "@reduxjs/toolkit";
+import { GET_CONTESTS, GET_PROBLEMSET } from "../../utils/api";
 import { contestYear } from "../../utils/contests";
 import { defaultFilters, restoreFilters } from "../../utils/problemFilters";
 
@@ -77,8 +78,8 @@ export function fetchProblems() {
     try {
       // Fetch problems and contest list in parallel
       const [problemsRes, contestsRes] = await Promise.all([
-        fetch("https://codeforces.com/api/problemset.problems"),
-        fetch("https://codeforces.com/api/contest.list?gym=false"),
+        fetch(GET_PROBLEMSET()),
+        fetch(GET_CONTESTS()),
       ]);
 
       if (!problemsRes.ok) throw new Error("Failed to fetch problemset");

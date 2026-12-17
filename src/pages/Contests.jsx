@@ -11,6 +11,7 @@ import { fetchProblems } from "../context/problemset/problemsetSlice";
 import { useHideRatings } from "../hooks/useHiddenColumns";
 import { useViewerProblems } from "../hooks/useViewerProblems";
 import CenteredLoader from "../ui/CenteredLoader";
+import { GET_CONTESTS } from "../utils/api";
 import { buildContests, DIV_TABS, PAGE_SIZE } from "../utils/contests";
 import ErrorPage from "./ErrorPage";
 
@@ -117,7 +118,7 @@ export default function Contests() {
   }, [dispatch]);
 
   useEffect(() => {
-    fetch("https://codeforces.com/api/contest.list?gym=false")
+    fetch(GET_CONTESTS())
       .then((response) => response.json())
       .then((data) => {
         if (data.status !== "OK") return;

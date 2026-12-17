@@ -20,3 +20,7 @@ export function GET_RATING_GRAPH(username) {
 export function GET_PROBLEMSET() {
   return `${BASE_URL}/api/problemset.problems`;
 }
+
+export function GET_CONTESTS() {
+  return `${BASE_URL}/api/contest.list?gym=false`;
+}
