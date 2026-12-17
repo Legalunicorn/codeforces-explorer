@@ -7,6 +7,10 @@ import {
   setFilters,
 } from "../context/problemset/problemsetSlice";
 import { useHideRatings, useHideTags } from "../hooks/useHiddenColumns";
+import {
+  useMarkedProblems,
+  useStarredFilter,
+} from "../hooks/useMarkedProblems";
 import { useViewerProblems } from "../hooks/useViewerProblems";
 import CenteredLoader from "../ui/CenteredLoader";
 import ErrorPage from "./ErrorPage";
@@ -38,6 +42,7 @@ export default function Problemset() {
     (store) => store.problemset,
   );
   const { isSolved, getSolveStatus } = useViewerProblems();
+  const [, toggleMarked, isMarked] = useMarkedProblems();
   const [maskRating, toggleMaskRating] = useHideRatings();
   const [maskTags, toggleMaskTags] = useHideTags();
 
@@ -60,10 +65,11 @@ export default function Problemset() {
     setSortDir("default");
   }
 
-  const filtered = useMemo(
+  const matching = useMemo(
     () => problems.filter((p) => matchesFilters(p, filters, getSolveStatus)),
     [problems, filters, getSolveStatus],
   );
+  const filtered = useStarredFilter(matching, filters.starredOnly, isMarked);
 
   const sorted = useMemo(() => {
     let list = [...filtered];
@@ -200,6 +206,8 @@ export default function Problemset() {
         problems={page}
         firstRowNumber={pageNo * pageSize + 1}
         isSolved={isSolved}
+        isMarked={isMarked}
+        onToggleMarked={toggleMarked}
         sortField={sortField}
         sortDir={sortDir}
         onSort={setSort}

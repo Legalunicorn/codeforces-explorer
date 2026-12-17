@@ -1,6 +1,6 @@
 // src/components/TableSubmissions.jsx
 import { Button, Code, DropdownMenu, Link, Table } from "@radix-ui/themes";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowDownIcon,
   ArrowUpIcon,
@@ -8,63 +8,46 @@ import {
 } from "@radix-ui/react-icons";
 import Pagination from "./Pagination";
 import { ratingColor } from "../utils/ratingColor";
-import { useMarkedProblems } from "../hooks/useMarkedProblems";
 import ProblemStar from "./ProblemStar";
 import CensoredTag from "./CensoredTag";
+
+// Unrated problems have a rating of 0 and always go last.
+function sortByRating(submissions, sortDir) {
+  if (sortDir === "default") return submissions;
+  return [...submissions].sort((a, b) => {
+    if (!a.rating || !b.rating) return b.rating - a.rating;
+    return sortDir === "asc" ? a.rating - b.rating : b.rating - a.rating;
+  });
+}
 
 export default function TableSubmissions({
   data,
   isSolved,
+  isMarked,
+  onToggleMarked,
   maskRating = false,
   maskTags = true,
 }) {
-  const [, toggleMarked, isMarked] = useMarkedProblems();
-  const [tempq, setTempq] = useState(data);
-
-  useEffect(() => {
-    setTempq(data);
-    setPageNo(0);
-  }, [data]);
-
-  function sortAsc() {
-    setTempq(
-      [...tempq].sort((a, b) => {
-        if (!a.rating && !b.rating) return 0;
-        if (!a.rating) return 1;
-        if (!b.rating) return -1;
-        return a.rating - b.rating;
-      }),
-    );
-  }
-
-  function sortDesc() {
-    setTempq([...tempq].sort((a, b) => b.rating - a.rating));
-  }
-
-  function sortDefault() {
-    setTempq(data);
-  }
-
+  const [sortDir, setSortDir] = useState("default");
   const [pageSize, setPageSize] = useState(100);
   const [pageNo, setPageNo] = useState(0);
-  const [page, setPage] = useState([]);
+
+  const sorted = useMemo(() => sortByRating(data, sortDir), [data, sortDir]);
+  const page = sorted.slice(pageNo * pageSize, (pageNo + 1) * pageSize);
 
   useEffect(() => {
-    const start = pageNo * pageSize;
-    setPage(tempq.slice(start, start + pageSize));
-  }, [tempq, pageNo, pageSize]);
+    setPageNo(0);
+  }, [data]);
 
   return (
     <div className="relative">
       <div className="right-0 flex justify-end">
         <Pagination
-          arraySize={tempq.length}
+          arraySize={sorted.length}
           pageSize={pageSize}
           setPageSize={setPageSize}
           pageNo={pageNo}
           setPageNo={setPageNo}
-          page={page}
-          setPage={setPage}
           position="absolute z-10"
         />
       </div>
@@ -89,19 +72,19 @@ export default function TableSubmissions({
                 <DropdownMenu.Content size={"1"}>
                   <DropdownMenu.Item
                     shortcut={<BarChartIcon />}
-                    onClick={sortDefault}
+                    onClick={() => setSortDir("default")}
                   >
                     Default
                   </DropdownMenu.Item>
                   <DropdownMenu.Item
                     shortcut={<ArrowDownIcon />}
-                    onClick={sortAsc}
+                    onClick={() => setSortDir("asc")}
                   >
                     Ascending
                   </DropdownMenu.Item>
                   <DropdownMenu.Item
                     shortcut={<ArrowUpIcon />}
-                    onClick={sortDesc}
+                    onClick={() => setSortDir("desc")}
                   >
                     Descending
                   </DropdownMenu.Item>
@@ -139,7 +122,7 @@ export default function TableSubmissions({
                   <ProblemStar
                     problemKey={`${it.contestId}-${it.index}`}
                     isStarred={starred}
-                    onToggle={toggleMarked}
+                    onToggle={onToggleMarked}
                   />
                 </Table.Cell>
                 <Table.Cell width={"1px"}>

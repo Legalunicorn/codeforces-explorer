@@ -10,6 +10,7 @@ export const defaultFilters = {
   excludeTags: [],
   solveStatus: "all",
   hideUnrated: false,
+  starredOnly: false, // applied by useStarredFilter
 };
 
 /** Fills in missing fields, including filters saved before tags were split. */
@@ -34,6 +35,7 @@ export function countActiveFilters(filters) {
     filters.excludeTags.length > 0,
     filters.solveStatus !== "all",
     filters.hideUnrated,
+    filters.starredOnly,
   ].filter(Boolean).length;
 }
 

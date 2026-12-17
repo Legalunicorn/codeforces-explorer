@@ -20,6 +20,7 @@ const FILTER_PARAMETERS = [
   "exclude",
   "status",
   "unrated",
+  "starred",
 ];
 
 function parsePositiveInteger(value, fallback) {
@@ -76,6 +77,7 @@ export function readProblemsetUrlState(searchParams) {
             ? solveStatus
             : defaultFilters.solveStatus,
           hideUnrated: searchParams.get("unrated") === "1",
+          starredOnly: searchParams.get("starred") === "1",
         })
       : null,
   };
@@ -117,6 +119,7 @@ export function createProblemsetSearchParams({
   if (filters.solveStatus !== defaultFilters.solveStatus)
     searchParams.set("status", filters.solveStatus);
   if (filters.hideUnrated) searchParams.set("unrated", "1");
+  if (filters.starredOnly) searchParams.set("starred", "1");
 
   return searchParams;
 }

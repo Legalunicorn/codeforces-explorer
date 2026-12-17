@@ -1,4 +1,3 @@
-import { useMarkedProblems } from "../../hooks/useMarkedProblems";
 import ProblemRow from "./ProblemRow";
 import SortMenu from "./SortMenu";
 
@@ -37,6 +36,8 @@ export default function ProblemTable({
   problems,
   firstRowNumber,
   isSolved,
+  isMarked,
+  onToggleMarked,
   sortField,
   sortDir,
   onSort,
@@ -44,7 +45,6 @@ export default function ProblemTable({
   maskRating,
   maskTags,
 }) {
-  const [, toggleMarked, isMarked] = useMarkedProblems();
   const activeDir = (field) => (sortField === field ? sortDir : "default");
 
   return (
@@ -107,7 +107,7 @@ export default function ProblemTable({
                 rowNumber={firstRowNumber + index}
                 isDone={isSolved(problem)}
                 isStarred={isMarked(key)}
-                onToggleStar={toggleMarked}
+                onToggleStar={onToggleMarked}
                 maskRating={maskRating}
                 maskTags={maskTags}
               />

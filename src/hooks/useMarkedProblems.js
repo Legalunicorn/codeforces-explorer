@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { problemKey } from "../utils/problemLookup";
 
 const STORAGE_KEY = "cfe-marked-problems";
 const CHANGE_EVENT = "cfe-marked-problems-change";
@@ -73,4 +74,16 @@ export function useMarkedProblems() {
   }, []);
 
   return [marked, toggle, isMarked, markAll, clearAll];
+}
+
+/**
+ * Narrows problems to the starred ones when starredOnly is set. Otherwise it
+ * returns the same array, so starring a row does not rebuild the table.
+ */
+export function useStarredFilter(problems, starredOnly, isMarked) {
+  return useMemo(
+    () =>
+      starredOnly ? problems.filter((p) => isMarked(problemKey(p))) : problems,
+    [problems, starredOnly, isMarked],
+  );
 }
