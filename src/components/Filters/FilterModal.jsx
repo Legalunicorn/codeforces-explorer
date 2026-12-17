@@ -11,8 +11,8 @@ import {
   RATING_MAX,
   RATING_MIN,
 } from "../../utils/problemFilters";
+import NumberRange from "./NumberRange";
 import RatingInput from "./RatingInput";
-import SolvedInput from "./SolvedInput";
 import TagPicker from "./TagPicker";
 import ToggleButton from "./ToggleButton";
 
@@ -176,27 +176,24 @@ export default function FilterModal({ filteredCount, totalCount }) {
             </div>
           </div>
 
-          {/* ── Solve count ── */}
-          <div>
-            <Text size="2" weight="medium" className="mb-2 block">
-              Solve Count
-            </Text>
-            <div className="flex flex-wrap items-center gap-3">
-              <SolvedInput
-                label="Min"
-                value={draft.minSolved}
-                onChange={(minSolved) => updateDraft({ minSolved })}
-              />
-              <Text size="1" color="gray">
-                —
-              </Text>
-              <SolvedInput
-                label="Max"
-                value={draft.maxSolved}
-                onChange={(maxSolved) => updateDraft({ maxSolved })}
-              />
-            </div>
-          </div>
+          <NumberRange
+            title="Solve Count"
+            min={draft.minSolved}
+            max={draft.maxSolved}
+            onMinChange={(minSolved) => updateDraft({ minSolved })}
+            onMaxChange={(maxSolved) => updateDraft({ maxSolved })}
+          />
+
+          <NumberRange
+            title="Contest Year"
+            minLabel="From"
+            maxLabel="To"
+            min={draft.minYear}
+            max={draft.maxYear}
+            onMinChange={(minYear) => updateDraft({ minYear })}
+            onMaxChange={(maxYear) => updateDraft({ maxYear })}
+            maxDigits={4}
+          />
 
           {/* ── Tags: a tag can be included or excluded, never both ── */}
           <div>
