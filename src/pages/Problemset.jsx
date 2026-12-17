@@ -6,6 +6,7 @@ import {
   fetchProblems,
   setFilters,
 } from "../context/problemset/problemsetSlice";
+import { useHideRatings, useHideTags } from "../hooks/useHiddenColumns";
 import { useViewerProblems } from "../hooks/useViewerProblems";
 import CenteredLoader from "../ui/CenteredLoader";
 import ErrorPage from "./ErrorPage";
@@ -37,8 +38,8 @@ export default function Problemset() {
     (store) => store.problemset,
   );
   const { isSolved } = useViewerProblems();
-  const [maskRating, setMaskRating] = useState(false);
-  const [maskTags, setMaskTags] = useState(true);
+  const [maskRating, toggleMaskRating] = useHideRatings();
+  const [maskTags, toggleMaskTags] = useHideTags();
 
   useEffect(() => {
     dispatch(fetchProblems());
@@ -157,7 +158,7 @@ export default function Problemset() {
             size="1"
             variant={maskRating ? "solid" : "soft"}
             color={maskRating ? "amber" : "gray"}
-            onClick={() => setMaskRating((v) => !v)}
+            onClick={toggleMaskRating}
           >
             {maskRating ? (
               <EyeNoneIcon width={13} height={13} />
@@ -171,7 +172,7 @@ export default function Problemset() {
             size="1"
             variant={maskTags ? "solid" : "soft"}
             color={maskTags ? "indigo" : "gray"}
-            onClick={() => setMaskTags((v) => !v)}
+            onClick={toggleMaskTags}
           >
             {maskTags ? (
               <EyeNoneIcon width={13} height={13} />

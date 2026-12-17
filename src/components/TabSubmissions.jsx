@@ -3,8 +3,9 @@ import { Box, Tabs, Text, Button } from "@radix-ui/themes";
 import TableSubmissions from "./TableSubmissions";
 import { useSelector } from "react-redux";
 import Profile from "./Profile/Profile";
+import { useHideRatings } from "../hooks/useHiddenColumns";
 import { useViewerProblems } from "../hooks/useViewerProblems";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import { EyeNoneIcon, EyeOpenIcon } from "@radix-ui/react-icons";
 import FilterModal from "./Filters/FilterModal";
 import { useDispatch } from "react-redux";
@@ -17,7 +18,7 @@ export default function TabSubmissions() {
     useSelector((store) => store.user);
   const { filters, problems } = useSelector((store) => store.problemset);
   const { isSolved } = useViewerProblems();
-  const [maskRating, setMaskRating] = useState(false);
+  const [maskRating, toggleMaskRating] = useHideRatings();
 
   useEffect(() => { dispatch(fetchProblems()); }, [dispatch]);
 
@@ -58,7 +59,7 @@ export default function TabSubmissions() {
           size="1"
           variant={maskRating ? "solid" : "soft"}
           color={maskRating ? "amber" : "gray"}
-          onClick={() => setMaskRating((v) => !v)}
+          onClick={toggleMaskRating}
         >
           {maskRating ? <EyeNoneIcon width={13} height={13} /> : <EyeOpenIcon width={13} height={13} />}
           {maskRating ? "Ratings hidden" : "Hide ratings"}
