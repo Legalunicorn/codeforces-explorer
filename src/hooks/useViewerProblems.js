@@ -27,7 +27,8 @@ function joinHandles(handles) {
 
 // ── Module-level shared state ─────────────────────────────────────────────────
 let _rawInput     = localStorage.getItem(STORAGE_KEY) || "";   // raw string, e.g. "Hiroc, Tanny"
-let _solved       = [];   // accepted problems, as { contestId, index, name }
+let _solved       = [];   // problems with an accepted submission
+let _tried        = [];   // problems with a rejected submission, solved or not
 let _isLoading    = false;
 let _error        = "";
 const _listeners  = new Set();
@@ -36,11 +37,16 @@ function _notify() {
   _listeners.forEach((fn) => fn());
 }
 
-async function _fetchSolved(rawInput) {
+function _toProblem({ contestId, problem }) {
+  return { contestId, index: problem.index, name: problem.name };
+}
+
+async function _fetchSubmissions(rawInput) {
   const handles = parseHandles(rawInput);
 
   if (handles.length === 0) {
     _solved    = [];
+    _tried     = [];
     _isLoading = false;
     _error     = "";
     _notify();
@@ -63,19 +69,15 @@ async function _fetchSolved(rawInput) {
       })
     );
 
-    _solved = results
-      .flatMap((data) => data.result)
-      .filter((it) => it.verdict === "OK")
-      .map(({ contestId, problem }) => ({
-        contestId,
-        index: problem.index,
-        name: problem.name,
-      }));
+    const submissions = results.flatMap((data) => data.result);
+    _solved = submissions.filter((it) => it.verdict === "OK").map(_toProblem);
+    _tried  = submissions.filter((it) => it.verdict !== "OK").map(_toProblem);
   } catch (e) {
     _error = e instanceof TypeError && e.message === "Failed to fetch"
       ? "Network error or CF API is down."
       : e.message;
     _solved = [];
+    _tried  = [];
   } finally {
     _isLoading = false;
     _notify();
@@ -83,7 +85,7 @@ async function _fetchSolved(rawInput) {
 }
 
 // Kick off a fetch on module load if handles were previously stored
-if (_rawInput) _fetchSolved(_rawInput);
+if (_rawInput) _fetchSubmissions(_rawInput);
 
 // ── Hook ──────────────────────────────────────────────────────────────────────
 export function useViewerProblems() {
@@ -105,7 +107,7 @@ export function useViewerProblems() {
       localStorage.removeItem(STORAGE_KEY);
     }
 
-    _fetchSolved(trimmed);
+    _fetchSubmissions(trimmed);
   }, []);
 
   const contestStartTimes = useSelector(
@@ -116,6 +118,18 @@ export function useViewerProblems() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [_solved, contestStartTimes],
   );
+  const isTried = useMemo(
+    () => createProblemLookup(_tried, contestStartTimes),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [_tried, contestStartTimes],
+  );
+  const getSolveStatus = useCallback(
+    (problem) => {
+      if (isSolved(problem)) return "solved";
+      return isTried(problem) ? "attempted" : "untouched";
+    },
+    [isSolved, isTried],
+  );
 
   return {
     /** The raw comma-separated string, e.g. "Hiroc, Tanny" */
@@ -125,8 +139,9 @@ export function useViewerProblems() {
     /** Number of active handles */
     handleCount: parseHandles(_rawInput).length,
     saveHandle,
-    /** Takes a problem with contestId, index and name */
+    /** These take a problem with contestId, index and name */
     isSolved,
+    getSolveStatus, // "solved", "attempted" or "untouched"
     isLoading: _isLoading,
     error:     _error,
   };
