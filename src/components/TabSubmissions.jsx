@@ -4,7 +4,7 @@ import TableSubmissions from "./TableSubmissions";
 import { useSelector } from "react-redux";
 import Profile from "./Profile/Profile";
 import { useHideRatings } from "../hooks/useHiddenColumns";
-import { useMarkedProblems, useStarredFilter } from "../hooks/useMarkedProblems";
+import { useMarkedProblems, useMarkFilter } from "../hooks/useMarkedProblems";
 import { useViewerProblems } from "../hooks/useViewerProblems";
 import { useCallback, useEffect, useMemo } from "react";
 import { EyeNoneIcon, EyeOpenIcon } from "@radix-ui/react-icons";
@@ -24,7 +24,7 @@ export default function TabSubmissions() {
     (store) => store.problemset,
   );
   const { isSolved, getSolveStatus } = useViewerProblems();
-  const [, toggleMarked, isMarked] = useMarkedProblems();
+  const [getMark, toggleMark] = useMarkedProblems();
   const [maskRating, toggleMaskRating] = useHideRatings();
 
   useEffect(() => { dispatch(fetchProblems()); }, [dispatch]);
@@ -54,33 +54,33 @@ export default function TabSubmissions() {
     [solvedCounts, contestStartTimes, divisionsOf, filters, getSolveStatus],
   );
 
-  const { starredOnly } = filters;
-  const filteredSolved = useStarredFilter(
+  const { markFilter } = filters;
+  const filteredSolved = useMarkFilter(
     useMemo(() => applyFilters(problemsSolved), [applyFilters, problemsSolved]),
-    starredOnly,
-    isMarked,
+    markFilter,
+    getMark,
   );
-  const filteredCorrect = useStarredFilter(
+  const filteredCorrect = useMarkFilter(
     useMemo(
       () => applyFilters(correctSubmissions),
       [applyFilters, correctSubmissions],
     ),
-    starredOnly,
-    isMarked,
+    markFilter,
+    getMark,
   );
-  const filteredSkipped = useStarredFilter(
+  const filteredSkipped = useMarkFilter(
     useMemo(
       () => applyFilters(skippedSubmissions),
       [applyFilters, skippedSubmissions],
     ),
-    starredOnly,
-    isMarked,
+    markFilter,
+    getMark,
   );
 
   const tableProps = {
     isSolved,
-    isMarked,
-    onToggleMarked: toggleMarked,
+    getMark,
+    onToggleMark: toggleMark,
     maskRating,
   };
 

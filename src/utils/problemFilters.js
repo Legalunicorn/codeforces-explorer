@@ -15,13 +15,18 @@ export const defaultFilters = {
   excludeTags: [],
   solveStatus: "all",
   hideUnrated: false,
-  starredOnly: false, // applied by useStarredFilter
+  markFilter: "all", // applied by useMarkFilter
 };
 
-/** Fills in missing fields, including filters saved before tags were split. */
+/** Fills in missing fields and converts ones saved by older versions. */
 export function restoreFilters(saved) {
-  const { tags, ...rest } = saved ?? {};
-  return { ...defaultFilters, includeTags: tags ?? [], ...rest };
+  const { tags, starredOnly, ...rest } = saved ?? {};
+  return {
+    ...defaultFilters,
+    includeTags: tags ?? [],
+    markFilter: starredOnly ? "starred" : "all",
+    ...rest,
+  };
 }
 
 function isReversed(min, max) {
@@ -54,7 +59,7 @@ export function countActiveFilters(filters) {
     filters.excludeTags.length > 0,
     filters.solveStatus !== "all",
     filters.hideUnrated,
-    filters.starredOnly,
+    filters.markFilter !== "all",
   ].filter(Boolean).length;
 }
 

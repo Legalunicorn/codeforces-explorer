@@ -11,6 +11,7 @@ const UNPAGINATED_PAGE_SIZE = 100000;
 const SORT_FIELDS = new Set(["rating", "solvedCount"]);
 const SORT_DIRECTIONS = new Set(["asc", "desc"]);
 const SOLVE_STATUSES = new Set(["all", "solved", "attempted", "unsolved"]);
+const MARK_FILTERS = new Set(["all", "starred", "flagged", "unflagged"]);
 const FILTER_PARAMETERS = [
   "filters",
   "min",
@@ -24,7 +25,8 @@ const FILTER_PARAMETERS = [
   "exclude",
   "status",
   "unrated",
-  "starred",
+  "mark",
+  "starred", // links from before flags existed
 ];
 
 function parsePositiveInteger(value, fallback) {
@@ -47,6 +49,12 @@ function parseDivisions(value) {
   if (value === null) return defaultFilters.divisions;
   const selected = value.split("-");
   return ALL_DIVISIONS.filter((division) => selected.includes(division));
+}
+
+function parseMarkFilter(searchParams) {
+  if (searchParams.get("starred") === "1") return "starred";
+  const markFilter = searchParams.get("mark");
+  return MARK_FILTERS.has(markFilter) ? markFilter : defaultFilters.markFilter;
 }
 
 function hasFilterParameters(searchParams) {
@@ -91,7 +99,7 @@ export function readProblemsetUrlState(searchParams) {
             ? solveStatus
             : defaultFilters.solveStatus,
           hideUnrated: searchParams.get("unrated") === "1",
-          starredOnly: searchParams.get("starred") === "1",
+          markFilter: parseMarkFilter(searchParams),
         })
       : null,
   };
@@ -139,7 +147,8 @@ export function createProblemsetSearchParams({
   if (filters.solveStatus !== defaultFilters.solveStatus)
     searchParams.set("status", filters.solveStatus);
   if (filters.hideUnrated) searchParams.set("unrated", "1");
-  if (filters.starredOnly) searchParams.set("starred", "1");
+  if (filters.markFilter !== defaultFilters.markFilter)
+    searchParams.set("mark", filters.markFilter);
 
   return searchParams;
 }
