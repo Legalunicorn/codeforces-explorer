@@ -13,6 +13,7 @@ import {
 } from "../../utils/problemFilters";
 import DivisionPicker from "./DivisionPicker";
 import NumberRange from "./NumberRange";
+import OptionButtons from "./OptionButtons";
 import RatingInput from "./RatingInput";
 import TagPicker from "./TagPicker";
 import ToggleButton from "./ToggleButton";
@@ -96,26 +97,12 @@ export default function FilterModal({ filteredCount, totalCount }) {
         <div className="mt-4 flex flex-col gap-5">
           {/* ── Solve status (viewer only) ── */}
           {viewerHandle && (
-            <div>
-              <Text size="2" weight="medium" className="mb-2 block">
-                Solve Status
-              </Text>
-              <div className="flex flex-wrap gap-2">
-                {SOLVE_OPTIONS.map(({ value, label, color }) => (
-                  <button
-                    key={value}
-                    onClick={() => updateDraft({ solveStatus: value })}
-                    className={`rounded px-3 py-1.5 text-xs font-semibold ring-1 transition-all duration-100 ${
-                      draft.solveStatus === value
-                        ? `text-white ${color}`
-                        : "bg-[#1e1e1e] text-[#777] ring-[#333] hover:text-white"
-                    }`}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <OptionButtons
+              title="Solve Status"
+              options={SOLVE_OPTIONS}
+              selected={draft.solveStatus}
+              onChange={(solveStatus) => updateDraft({ solveStatus })}
+            />
           )}
 
           <div>
