@@ -1,20 +1,15 @@
 import { Code, Link } from "@radix-ui/themes";
 import { problemUrl } from "../../utils/problemUrl";
 import { ratingColor } from "../../utils/ratingColor";
+import { rowBackground } from "../../utils/rowBackground";
 import CensoredTag from "../CensoredTag";
-import ProblemStar from "../ProblemStar";
+import ProblemMarks from "../ProblemMarks";
 
 const CELL_STYLE = {
   padding: "5px 8px",
   verticalAlign: "middle",
   overflow: "hidden",
 };
-
-function rowBackground(isDone, isStarred) {
-  if (isDone) return "rgba(34, 197, 94, 0.07)";
-  if (isStarred) return "rgba(251, 191, 36, 0.08)";
-  return "transparent";
-}
 
 function CensoredRating() {
   return (
@@ -48,8 +43,8 @@ export default function ProblemRow({
   problem,
   rowNumber,
   isDone,
-  isStarred,
-  onToggleStar,
+  mark,
+  onToggleMark,
   maskRating,
   maskTags,
 }) {
@@ -60,16 +55,16 @@ export default function ProblemRow({
       style={{
         color: "#888888",
         opacity: isDone ? 0.55 : 1,
-        backgroundColor: rowBackground(isDone, isStarred),
+        backgroundColor: rowBackground(isDone, mark),
         transition: "opacity 0.15s ease, background-color 0.15s ease",
         borderBottom: "1px solid #1e2025",
       }}
     >
       <td style={{ ...CELL_STYLE, padding: "5px 4px" }}>
-        <ProblemStar
+        <ProblemMarks
           problemKey={`${problem.contestId}-${problem.index}`}
-          isStarred={isStarred}
-          onToggle={onToggleStar}
+          mark={mark}
+          onToggle={onToggleMark}
         />
       </td>
       <td style={{ ...CELL_STYLE, fontSize: ".8rem" }}>{rowNumber}</td>

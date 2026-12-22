@@ -1,3 +1,4 @@
+import { ALL_DIVISIONS } from "./divisions";
 import {
   defaultFilters,
   orderRanges,
@@ -10,6 +11,7 @@ const UNPAGINATED_PAGE_SIZE = 100000;
 const SORT_FIELDS = new Set(["rating", "solvedCount"]);
 const SORT_DIRECTIONS = new Set(["asc", "desc"]);
 const SOLVE_STATUSES = new Set(["all", "solved", "attempted", "unsolved"]);
+const MARK_FILTERS = new Set(["all", "starred", "flagged", "unflagged"]);
 const FILTER_PARAMETERS = [
   "filters",
   "min",
@@ -18,11 +20,13 @@ const FILTER_PARAMETERS = [
   "maxsolved",
   "minyear",
   "maxyear",
+  "div",
   "tag",
   "exclude",
   "status",
   "unrated",
-  "starred",
+  "mark",
+  "starred", // links from before flags existed
 ];
 
 function parsePositiveInteger(value, fallback) {
@@ -38,6 +42,19 @@ function normalizeRating(value, fallback) {
 function parseLimit(value) {
   const limit = Number.parseInt(value, 10);
   return Number.isSafeInteger(limit) && limit >= 0 ? limit : null;
+}
+
+// Values are joined with "-". An empty value means no division is selected.
+function parseDivisions(value) {
+  if (value === null) return defaultFilters.divisions;
+  const selected = value.split("-");
+  return ALL_DIVISIONS.filter((division) => selected.includes(division));
+}
+
+function parseMarkFilter(searchParams) {
+  if (searchParams.get("starred") === "1") return "starred";
+  const markFilter = searchParams.get("mark");
+  return MARK_FILTERS.has(markFilter) ? markFilter : defaultFilters.markFilter;
 }
 
 function hasFilterParameters(searchParams) {
@@ -75,13 +92,14 @@ export function readProblemsetUrlState(searchParams) {
           maxSolved: parseLimit(searchParams.get("maxsolved")),
           minYear: parseLimit(searchParams.get("minyear")),
           maxYear: parseLimit(searchParams.get("maxyear")),
+          divisions: parseDivisions(searchParams.get("div")),
           includeTags: searchParams.getAll("tag").filter(Boolean),
           excludeTags: searchParams.getAll("exclude").filter(Boolean),
           solveStatus: SOLVE_STATUSES.has(solveStatus)
             ? solveStatus
             : defaultFilters.solveStatus,
           hideUnrated: searchParams.get("unrated") === "1",
-          starredOnly: searchParams.get("starred") === "1",
+          markFilter: parseMarkFilter(searchParams),
         })
       : null,
   };
@@ -122,12 +140,15 @@ export function createProblemsetSearchParams({
     searchParams.set("minyear", String(filters.minYear));
   if (filters.maxYear !== null)
     searchParams.set("maxyear", String(filters.maxYear));
+  if (filters.divisions.length < ALL_DIVISIONS.length)
+    searchParams.set("div", filters.divisions.join("-"));
   filters.includeTags.forEach((tag) => searchParams.append("tag", tag));
   filters.excludeTags.forEach((tag) => searchParams.append("exclude", tag));
   if (filters.solveStatus !== defaultFilters.solveStatus)
     searchParams.set("status", filters.solveStatus);
   if (filters.hideUnrated) searchParams.set("unrated", "1");
-  if (filters.starredOnly) searchParams.set("starred", "1");
+  if (filters.markFilter !== defaultFilters.markFilter)
+    searchParams.set("mark", filters.markFilter);
 
   return searchParams;
 }
