@@ -4,7 +4,7 @@ import SortMenu from "./SortMenu";
 // Fixed column widths, so toggling tags or ratings never shifts the layout.
 const COLUMN_WIDTHS = {
   marks: 60,
-  number: 36,
+  number: 40,
   check: 32,
   problem: 340,
   id: 90,
