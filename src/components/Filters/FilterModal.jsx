@@ -11,6 +11,7 @@ import {
   RATING_MAX,
   RATING_MIN,
 } from "../../utils/problemFilters";
+import DivisionPicker from "./DivisionPicker";
 import NumberRange from "./NumberRange";
 import RatingInput from "./RatingInput";
 import TagPicker from "./TagPicker";
@@ -175,6 +176,11 @@ export default function FilterModal({ filteredCount, totalCount }) {
               </ToggleButton>
             </div>
           </div>
+
+          <DivisionPicker
+            selected={draft.divisions}
+            onChange={(divisions) => updateDraft({ divisions })}
+          />
 
           <NumberRange
             title="Solve Count"
