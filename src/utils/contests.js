@@ -1,22 +1,30 @@
 export const DIV_TABS = [
   { label: "All", match: () => true },
   {
+    value: "div1",
     label: "Div. 1",
     match: (name) => /div\.?\s*1/i.test(name) && !/div\.?\s*2/i.test(name),
   },
   {
+    value: "div2",
     label: "Div. 2",
     match: (name) => /div\.?\s*2/i.test(name) && !/div\.?\s*1/i.test(name),
   },
-  { label: "Div. 3", match: (name) => /div\.?\s*3/i.test(name) },
-  { label: "Div. 4", match: (name) => /div\.?\s*4/i.test(name) },
+  { value: "div3", label: "Div. 3", match: (name) => /div\.?\s*3/i.test(name) },
+  { value: "div4", label: "Div. 4", match: (name) => /div\.?\s*4/i.test(name) },
   {
+    value: "div12",
     label: "Div. 1+2",
     match: (name) => /div\.?\s*1/i.test(name) && /div\.?\s*2/i.test(name),
   },
-  { label: "Educational", match: (name) => /educational/i.test(name) },
-  { label: "Global", match: (name) => /global/i.test(name) },
   {
+    value: "edu",
+    label: "Educational",
+    match: (name) => /educational/i.test(name),
+  },
+  { value: "global", label: "Global", match: (name) => /global/i.test(name) },
+  {
+    value: "other",
     label: "Others",
     match: (name) =>
       !/div\.?\s*[1-4]/i.test(name) &&
