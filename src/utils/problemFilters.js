@@ -1,3 +1,5 @@
+import { ALL_DIVISIONS } from "./divisions";
+
 export const RATING_MIN = 800;
 export const RATING_MAX = 3500;
 
@@ -8,6 +10,7 @@ export const defaultFilters = {
   maxSolved: null,
   minYear: null,
   maxYear: null,
+  divisions: ALL_DIVISIONS,
   includeTags: [], // empty = any tag
   excludeTags: [],
   solveStatus: "all",
@@ -46,6 +49,7 @@ export function countActiveFilters(filters) {
     filters.minRating !== RATING_MIN || filters.maxRating !== RATING_MAX,
     filters.minSolved !== null || filters.maxSolved !== null,
     filters.minYear !== null || filters.maxYear !== null,
+    filters.divisions.length < ALL_DIVISIONS.length,
     filters.includeTags.length > 0,
     filters.excludeTags.length > 0,
     filters.solveStatus !== "all",
@@ -62,6 +66,10 @@ function matchesRating({ rating }, { minRating, maxRating, hideUnrated }) {
 // null means no limit. An unknown (undefined) value fails any limit that is set.
 function isWithin(value, min, max) {
   return (min === null || value >= min) && (max === null || value <= max);
+}
+
+function matchesDivision(problem, { divisions }) {
+  return problem.divisions.some((division) => divisions.includes(division));
 }
 
 // Needs at least one included tag, and excluded tags always win.
@@ -87,6 +95,7 @@ export function matchesFilters(problem, filters, getSolveStatus) {
     matchesRating(problem, filters) &&
     isWithin(problem.solvedCount, filters.minSolved, filters.maxSolved) &&
     isWithin(problem.contestYear, filters.minYear, filters.maxYear) &&
+    matchesDivision(problem, filters) &&
     matchesTags(problem, filters) &&
     matchesSolveStatus(problem, filters, getSolveStatus)
   );
