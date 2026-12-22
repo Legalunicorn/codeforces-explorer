@@ -61,16 +61,21 @@ export function useMarkedProblems() {
   return [getMark, toggleMark];
 }
 
+const MARK_MATCHERS = {
+  starred: (mark) => mark === STAR,
+  flagged: (mark) => mark === FLAG,
+  unflagged: (mark) => mark !== FLAG,
+};
+
 /**
- * Narrows problems to the starred ones when starredOnly is set. Otherwise it
- * returns the same array, so starring a row does not rebuild the table.
+ * Applies the star and flag filter. Without one it returns the same array, so
+ * marking a row does not rebuild the table.
  */
-export function useStarredFilter(problems, starredOnly, getMark) {
-  return useMemo(
-    () =>
-      starredOnly
-        ? problems.filter((p) => getMark(problemKey(p)) === STAR)
-        : problems,
-    [problems, starredOnly, getMark],
-  );
+export function useMarkFilter(problems, markFilter, getMark) {
+  return useMemo(() => {
+    const matches = MARK_MATCHERS[markFilter];
+    return matches
+      ? problems.filter((p) => matches(getMark(problemKey(p))))
+      : problems;
+  }, [problems, markFilter, getMark]);
 }

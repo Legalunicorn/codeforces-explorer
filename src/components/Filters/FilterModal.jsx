@@ -33,6 +33,25 @@ const SOLVE_OPTIONS = [
   },
 ];
 
+const MARK_OPTIONS = [
+  { value: "all", label: "All", color: "bg-[#1e3a5c] ring-[#2d5c8a]" },
+  {
+    value: "starred",
+    label: "★ Starred",
+    color: "bg-[#5c451a] ring-[#8a6a2d]",
+  },
+  {
+    value: "flagged",
+    label: "⚑ Flagged",
+    color: "bg-[#5c1a1a] ring-[#8a2d2d]",
+  },
+  {
+    value: "unflagged",
+    label: "Hide flagged",
+    color: "bg-[#1a5c35] ring-[#2d8a52]",
+  },
+];
+
 export default function FilterModal({ filteredCount, totalCount }) {
   const dispatch = useDispatch();
   const { filters, allTags } = useSelector((store) => store.problemset);
@@ -105,14 +124,12 @@ export default function FilterModal({ filteredCount, totalCount }) {
             />
           )}
 
-          <div>
-            <ToggleButton
-              isOn={draft.starredOnly}
-              onToggle={() => updateDraft({ starredOnly: !draft.starredOnly })}
-            >
-              ★ Starred only
-            </ToggleButton>
-          </div>
+          <OptionButtons
+            title="Stars and Flags"
+            options={MARK_OPTIONS}
+            selected={draft.markFilter}
+            onChange={(markFilter) => updateDraft({ markFilter })}
+          />
 
           {/* ── Rating range ── */}
           <div>
