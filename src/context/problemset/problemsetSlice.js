@@ -2,6 +2,7 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { GET_CONTESTS, GET_PROBLEMSET } from "../../utils/api";
 import { contestYear } from "../../utils/contests";
+import { createDivisionLookup } from "../../utils/divisions";
 import { defaultFilters, restoreFilters } from "../../utils/problemFilters";
 
 const STORAGE_KEY = "cfe-problemset-filters";
@@ -100,6 +101,7 @@ export function fetchProblems() {
         }
       }
 
+      const divisionsOf = createDivisionLookup(contestNames, contestStartTimes);
       const { problems, problemStatistics } = problemsData.result;
 
       const statsMap = {};
@@ -118,6 +120,7 @@ export function fetchProblems() {
           // Annotate each problem with the resolved contest name
           contestName: contestNames[p.contestId] ?? `Contest ${p.contestId}`,
           contestYear: contestYear(contestStartTimes[p.contestId]),
+          divisions: divisionsOf(p),
         }))
         .sort((a, b) => {
           if (b.contestId !== a.contestId) return b.contestId - a.contestId;

@@ -12,6 +12,7 @@ import FilterModal from "./Filters/FilterModal";
 import { useDispatch } from "react-redux";
 import { fetchProblems } from "../context/problemset/problemsetSlice";
 import { contestYear } from "../utils/contests";
+import { createDivisionLookup } from "../utils/divisions";
 import { matchesFilters } from "../utils/problemFilters";
 import { problemKey } from "../utils/problemLookup";
 
@@ -19,7 +20,7 @@ export default function TabSubmissions() {
   const dispatch = useDispatch();
   const { problemsSolved, correctSubmissions, skippedSubmissions } =
     useSelector((store) => store.user);
-  const { filters, problems, contestStartTimes } = useSelector(
+  const { filters, problems, contestNames, contestStartTimes } = useSelector(
     (store) => store.problemset,
   );
   const { isSolved, getSolveStatus } = useViewerProblems();
@@ -33,6 +34,11 @@ export default function TabSubmissions() {
     [problems],
   );
 
+  const divisionsOf = useMemo(
+    () => createDivisionLookup(contestNames, contestStartTimes),
+    [contestNames, contestStartTimes],
+  );
+
   // Submissions only carry part of the problem, so fill in what filters need.
   const applyFilters = useCallback(
     (submissions) =>
@@ -42,9 +48,10 @@ export default function TabSubmissions() {
           name: it.problem,
           solvedCount: solvedCounts.get(problemKey(it)),
           contestYear: contestYear(contestStartTimes[it.contestId]),
+          divisions: divisionsOf(it),
         }))
         .filter((it) => matchesFilters(it, filters, getSolveStatus)),
-    [solvedCounts, contestStartTimes, filters, getSolveStatus],
+    [solvedCounts, contestStartTimes, divisionsOf, filters, getSolveStatus],
   );
 
   const { starredOnly } = filters;
