@@ -24,7 +24,7 @@ export default function TabSubmissions() {
     (store) => store.problemset,
   );
   const { isSolved, getSolveStatus } = useViewerProblems();
-  const [, toggleMarked, isMarked] = useMarkedProblems();
+  const [getMark, toggleMark] = useMarkedProblems();
   const [maskRating, toggleMaskRating] = useHideRatings();
 
   useEffect(() => { dispatch(fetchProblems()); }, [dispatch]);
@@ -58,7 +58,7 @@ export default function TabSubmissions() {
   const filteredSolved = useStarredFilter(
     useMemo(() => applyFilters(problemsSolved), [applyFilters, problemsSolved]),
     starredOnly,
-    isMarked,
+    getMark,
   );
   const filteredCorrect = useStarredFilter(
     useMemo(
@@ -66,7 +66,7 @@ export default function TabSubmissions() {
       [applyFilters, correctSubmissions],
     ),
     starredOnly,
-    isMarked,
+    getMark,
   );
   const filteredSkipped = useStarredFilter(
     useMemo(
@@ -74,13 +74,13 @@ export default function TabSubmissions() {
       [applyFilters, skippedSubmissions],
     ),
     starredOnly,
-    isMarked,
+    getMark,
   );
 
   const tableProps = {
     isSolved,
-    isMarked,
-    onToggleMarked: toggleMarked,
+    getMark,
+    onToggleMark: toggleMark,
     maskRating,
   };
 

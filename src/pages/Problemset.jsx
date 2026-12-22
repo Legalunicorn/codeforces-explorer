@@ -42,7 +42,7 @@ export default function Problemset() {
     (store) => store.problemset,
   );
   const { isSolved, getSolveStatus } = useViewerProblems();
-  const [, toggleMarked, isMarked] = useMarkedProblems();
+  const [getMark, toggleMark] = useMarkedProblems();
   const [maskRating, toggleMaskRating] = useHideRatings();
   const [maskTags, toggleMaskTags] = useHideTags();
 
@@ -69,7 +69,7 @@ export default function Problemset() {
     () => problems.filter((p) => matchesFilters(p, filters, getSolveStatus)),
     [problems, filters, getSolveStatus],
   );
-  const filtered = useStarredFilter(matching, filters.starredOnly, isMarked);
+  const filtered = useStarredFilter(matching, filters.starredOnly, getMark);
 
   const sorted = useMemo(() => {
     let list = [...filtered];
@@ -206,8 +206,8 @@ export default function Problemset() {
         problems={page}
         firstRowNumber={pageNo * pageSize + 1}
         isSolved={isSolved}
-        isMarked={isMarked}
-        onToggleMarked={toggleMarked}
+        getMark={getMark}
+        onToggleMark={toggleMark}
         sortField={sortField}
         sortDir={sortDir}
         onSort={setSort}

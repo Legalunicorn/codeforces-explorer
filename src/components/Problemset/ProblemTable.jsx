@@ -3,7 +3,7 @@ import SortMenu from "./SortMenu";
 
 // Fixed column widths, so toggling tags or ratings never shifts the layout.
 const COLUMN_WIDTHS = {
-  star: 36,
+  marks: 60,
   number: 36,
   check: 32,
   problem: 340,
@@ -36,8 +36,8 @@ export default function ProblemTable({
   problems,
   firstRowNumber,
   isSolved,
-  isMarked,
-  onToggleMarked,
+  getMark,
+  onToggleMark,
   sortField,
   sortDir,
   onSort,
@@ -65,7 +65,7 @@ export default function ProblemTable({
 
         <thead>
           <tr style={{ color: "#cccccc", borderBottom: "1px solid #363a3f" }}>
-            <HeaderCell title="Starred problems" padding="6px 4px">
+            <HeaderCell title="Starred and flagged problems" padding="6px 4px">
               ★
             </HeaderCell>
             <HeaderCell>No.</HeaderCell>
@@ -106,8 +106,8 @@ export default function ProblemTable({
                 problem={problem}
                 rowNumber={firstRowNumber + index}
                 isDone={isSolved(problem)}
-                isStarred={isMarked(key)}
-                onToggleStar={onToggleMarked}
+                mark={getMark(key)}
+                onToggleMark={onToggleMark}
                 maskRating={maskRating}
                 maskTags={maskTags}
               />

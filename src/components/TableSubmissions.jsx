@@ -8,7 +8,8 @@ import {
 } from "@radix-ui/react-icons";
 import Pagination from "./Pagination";
 import { ratingColor } from "../utils/ratingColor";
-import ProblemStar from "./ProblemStar";
+import { rowBackground } from "../utils/rowBackground";
+import ProblemMarks from "./ProblemMarks";
 import CensoredTag from "./CensoredTag";
 
 // Unrated problems have a rating of 0 and always go last.
@@ -23,8 +24,8 @@ function sortByRating(submissions, sortDir) {
 export default function TableSubmissions({
   data,
   isSolved,
-  isMarked,
-  onToggleMarked,
+  getMark,
+  onToggleMark,
   maskRating = false,
   maskTags = true,
 }) {
@@ -54,7 +55,7 @@ export default function TableSubmissions({
       <Table.Root size="1">
         <Table.Header>
           <Table.Row style={{ color: "#cccccc" }}>
-            <Table.ColumnHeaderCell title="Starred problems">
+            <Table.ColumnHeaderCell title="Starred and flagged problems">
               ★
             </Table.ColumnHeaderCell>
             <Table.ColumnHeaderCell>No.</Table.ColumnHeaderCell>
@@ -102,7 +103,7 @@ export default function TableSubmissions({
         <Table.Body style={{ color: "#888888" }}>
           {page.map((it, index) => {
             const done = isSolved(it);
-            const starred = isMarked(`${it.contestId}-${it.index}`);
+            const mark = getMark(`${it.contestId}-${it.index}`);
 
             return (
               <Table.Row
@@ -110,19 +111,15 @@ export default function TableSubmissions({
                 style={{
                   color: "#888888",
                   opacity: done ? 0.55 : 1,
-                  backgroundColor: done
-                    ? "rgba(34, 197, 94, 0.07)"
-                    : starred
-                      ? "rgba(251, 191, 36, 0.08)"
-                      : "transparent",
+                  backgroundColor: rowBackground(done, mark),
                   transition: "opacity 0.15s ease, background-color 0.15s ease",
                 }}
               >
                 <Table.Cell width={"1px"}>
-                  <ProblemStar
+                  <ProblemMarks
                     problemKey={`${it.contestId}-${it.index}`}
-                    isStarred={starred}
-                    onToggle={onToggleMarked}
+                    mark={mark}
+                    onToggle={onToggleMark}
                   />
                 </Table.Cell>
                 <Table.Cell width={"1px"}>
