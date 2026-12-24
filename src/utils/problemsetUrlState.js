@@ -63,13 +63,26 @@ function parseMarkFilter(searchParams) {
   return MARK_FILTERS.has(markFilter) ? markFilter : defaultFilters.markFilter;
 }
 
+function parseSort(searchParams) {
+  const sortField = searchParams.get("sort");
+  const sortDir = searchParams.get("dir");
+  const isSorted = SORT_FIELDS.has(sortField) && SORT_DIRECTIONS.has(sortDir);
+  return {
+    sortField: isSorted ? sortField : null,
+    sortDir: isSorted ? sortDir : "default",
+    orderDir: searchParams.get("order") === "desc" ? "desc" : "asc",
+  };
+}
+
 function hasFilterParameters(searchParams) {
   return FILTER_PARAMETERS.some((parameter) => searchParams.has(parameter));
 }
 
+/** sort and filters are null when the URL does not set them. */
 export function readProblemsetUrlState(searchParams) {
-  const sortField = searchParams.get("sort");
-  const sortDirection = searchParams.get("dir");
+  const hasFilters = hasFilterParameters(searchParams);
+  const hasSort =
+    hasFilters || searchParams.has("sort") || searchParams.has("order");
   const solveStatus = searchParams.get("status");
 
   const minRating = normalizeRating(
@@ -84,13 +97,8 @@ export function readProblemsetUrlState(searchParams) {
   return {
     pageNo: parsePositiveInteger(searchParams.get("page"), 1) - 1,
     pageSize: parsePositiveInteger(searchParams.get("size"), DEFAULT_PAGE_SIZE),
-    sortField: SORT_FIELDS.has(sortField) ? sortField : null,
-    sortDir:
-      SORT_DIRECTIONS.has(sortDirection) && SORT_FIELDS.has(sortField)
-        ? sortDirection
-        : "default",
-    orderDir: searchParams.get("order") === "desc" ? "desc" : "asc",
-    filters: hasFilterParameters(searchParams)
+    sort: hasSort ? parseSort(searchParams) : null,
+    filters: hasFilters
       ? orderRanges({
           minRating: Math.min(minRating, maxRating),
           maxRating: Math.max(minRating, maxRating),
