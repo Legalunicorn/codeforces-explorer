@@ -11,6 +11,7 @@ import {
   RATING_MAX,
   RATING_MIN,
 } from "../../utils/problemFilters";
+import { SELECTED_COLORS } from "../../utils/selectedColors";
 import DivisionPicker from "./DivisionPicker";
 import NumberRange from "./NumberRange";
 import OptionButtons from "./OptionButtons";
@@ -19,37 +20,37 @@ import TagPicker from "./TagPicker";
 import ToggleButton from "./ToggleButton";
 
 const SOLVE_OPTIONS = [
-  { value: "all", label: "All", color: "bg-[#1e3a5c] ring-[#2d5c8a]" },
-  { value: "solved", label: "Solved", color: "bg-[#1a5c35] ring-[#2d8a52]" },
+  { value: "all", label: "All", color: SELECTED_COLORS.indigo },
+  { value: "solved", label: "Solved", color: SELECTED_COLORS.green },
   {
     value: "attempted",
     label: "Attempted",
-    color: "bg-[#5c451a] ring-[#8a6a2d]",
+    color: SELECTED_COLORS.amber,
   },
   {
     value: "unsolved",
     label: "Unsolved",
-    color: "bg-[#5c1a1a] ring-[#8a2d2d]",
+    color: SELECTED_COLORS.red,
   },
 ];
 
 const MARK_OPTIONS = [
-  { value: "all", label: "All", color: "bg-[#1e3a5c] ring-[#2d5c8a]" },
+  { value: "all", label: "All", color: SELECTED_COLORS.indigo },
   {
     value: "starred",
     label: "★ Starred",
-    color: "bg-[#5c451a] ring-[#8a6a2d]",
+    color: SELECTED_COLORS.amber,
   },
   {
     value: "flagged",
     label: "⚑ Flagged",
-    color: "bg-[#5c1a1a] ring-[#8a2d2d]",
+    color: SELECTED_COLORS.red,
   },
-  { value: "stuck", label: "? Stuck", color: "bg-[#1d4ed8] ring-[#3b82f6]" },
+  { value: "stuck", label: "? Stuck", color: SELECTED_COLORS.indigo },
   {
     value: "unflagged",
     label: "Hide flagged",
-    color: "bg-[#1a5c35] ring-[#2d8a52]",
+    color: SELECTED_COLORS.green,
   },
 ];
 
