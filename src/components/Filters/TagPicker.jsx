@@ -1,10 +1,6 @@
 import { DropdownMenu, Text } from "@radix-ui/themes";
 import { Cross2Icon, PlusIcon } from "@radix-ui/react-icons";
-
-const CHIP_COLORS = {
-  green: "bg-[#1a5c35] ring-[#2d8a52]",
-  red: "bg-[#5c1a1a] ring-[#8a2d2d]",
-};
+import { SELECTED_COLORS } from "../../utils/selectedColors";
 
 // Shows only the selected tags; the rest are behind the "Add" menu.
 export default function TagPicker({
@@ -59,7 +55,7 @@ export default function TagPicker({
             key={tag}
             onClick={() => toggle(tag)}
             aria-label={`Remove ${tag}`}
-            className={`flex items-center gap-1 rounded px-2 py-1 text-xs font-medium text-white ring-1 transition-opacity hover:opacity-75 ${CHIP_COLORS[color]}`}
+            className={`flex items-center gap-1 rounded px-2 py-1 text-xs font-medium ring-1 transition-opacity hover:opacity-75 ${SELECTED_COLORS[color]}`}
           >
             {tag}
             <Cross2Icon width={10} height={10} />

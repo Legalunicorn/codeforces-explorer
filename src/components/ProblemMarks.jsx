@@ -28,7 +28,7 @@ const MARK_BUTTONS = [
     markedLabel: "Starred",
     icon: <StarIcon />,
     markedIcon: <StarFilledIcon />,
-    markedColor: "text-amber-400",
+    markedColor: "text-amber-600 dark:text-amber-400",
     hoverColor: "hover:text-amber-300",
   },
   {

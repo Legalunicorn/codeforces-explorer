@@ -11,6 +11,7 @@ function radixScale(name) {
 
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: "class", // set by the Radix Theme component
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
@@ -23,9 +24,11 @@ export default {
     },
     extend: {
       colors: {
+        amber: radixScale("amber"),
         gray: radixScale("gray"),
         green: radixScale("green"),
         indigo: radixScale("indigo"),
+        red: radixScale("red"),
       },
     },
   },

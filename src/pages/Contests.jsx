@@ -13,6 +13,7 @@ import { useViewerProblems } from "../hooks/useViewerProblems";
 import CenteredLoader from "../ui/CenteredLoader";
 import { GET_CONTESTS } from "../utils/api";
 import { buildContests, DIV_TABS, PAGE_SIZE } from "../utils/contests";
+import { SELECTED_COLORS } from "../utils/selectedColors";
 import ErrorPage from "./ErrorPage";
 
 function ContestControls({
@@ -60,7 +61,7 @@ function ContestTabs({ activeTab, onTabChange }) {
         <button
           key={tab.label}
           onClick={() => onTabChange(index)}
-          className={`rounded px-3 py-1 text-xs font-semibold ring-1 transition-all duration-100 ${activeTab === index ? "bg-[#1e3a5c] text-white ring-[#2d5c8a]" : "bg-gray-2 text-gray-11 ring-gray-5 hover:text-gray-12"}`}
+          className={`rounded px-3 py-1 text-xs font-semibold ring-1 transition-all duration-100 ${activeTab === index ? SELECTED_COLORS.indigo : "bg-gray-2 text-gray-11 ring-gray-5 hover:text-gray-12"}`}
         >
           {tab.label}
         </button>

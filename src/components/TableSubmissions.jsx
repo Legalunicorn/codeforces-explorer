@@ -8,7 +8,7 @@ import {
 } from "@radix-ui/react-icons";
 import Pagination from "./Pagination";
 import { ratingColor } from "../utils/ratingColor";
-import { rowBackground } from "../utils/rowBackground";
+import { rowBackground, SOLVED_ROW_CLASS } from "../utils/rowBackground";
 import ProblemMarks from "./ProblemMarks";
 import CensoredTag from "./CensoredTag";
 
@@ -108,9 +108,9 @@ export default function TableSubmissions({
             return (
               <Table.Row
                 key={it.id}
+                className={done ? SOLVED_ROW_CLASS : ""}
                 style={{
                   color: "var(--gray-11)",
-                  opacity: done ? 0.7 : 1,
                   backgroundColor: rowBackground(done, mark),
                   transition: "opacity 0.15s ease, background-color 0.15s ease",
                 }}

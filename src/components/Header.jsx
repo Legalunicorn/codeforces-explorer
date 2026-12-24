@@ -1,5 +1,6 @@
 // src/components/Header.jsx
 import SearchBar from "./SearchBar";
+import { SELECTED_COLORS } from "../utils/selectedColors";
 import header from "../assets/header2.png";
 import { Link, NavLink } from "react-router-dom";
 import {
@@ -52,7 +53,7 @@ export default function Header({ theme, toggleTheme }) {
             className={({ isActive }) =>
               `rounded px-2 py-1 text-xs font-medium transition-all duration-150 ${
                 isActive
-                  ? "bg-[#1e3a5c] text-white"
+                  ? SELECTED_COLORS.indigo
                   : "text-gray-11 hover:bg-[#70707020] hover:text-gray-12"
               }`
             }
@@ -64,7 +65,7 @@ export default function Header({ theme, toggleTheme }) {
             className={({ isActive }) =>
               `rounded px-2 py-1 text-xs font-medium transition-all duration-150 ${
                 isActive
-                  ? "bg-[#1e3a5c] text-white"
+                  ? SELECTED_COLORS.indigo
                   : "text-gray-11 hover:bg-[#70707020] hover:text-gray-12"
               }`
             }
