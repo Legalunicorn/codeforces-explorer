@@ -1,5 +1,11 @@
-import { StarFilledIcon, StarIcon } from "@radix-ui/react-icons";
-import { FLAG, STAR } from "../hooks/useMarkedProblems";
+import {
+  QuestionMarkCircledIcon,
+  StarFilledIcon,
+  StarIcon,
+} from "@radix-ui/react-icons";
+import { Tooltip } from "@radix-ui/themes";
+import { FLAG, STAR, STUCK } from "../hooks/useMarkedProblems";
+import { timeAgo } from "../utils/timeAgo";
 
 function FlagIcon({ filled }) {
   return (
@@ -15,47 +21,78 @@ function FlagIcon({ filled }) {
   );
 }
 
-function MarkButton({ label, isOn, onToggle, onColor, hoverColor, children }) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      aria-pressed={isOn}
-      title={label}
-      onClick={onToggle}
-      className={`inline-flex h-6 w-6 items-center justify-center rounded transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400 ${
-        isOn ? onColor : "text-[#555]"
-      } ${hoverColor}`}
-    >
-      {children}
-    </button>
-  );
+const MARK_BUTTONS = [
+  {
+    type: STAR,
+    label: "Star",
+    markedLabel: "Starred",
+    icon: <StarIcon />,
+    markedIcon: <StarFilledIcon />,
+    markedColor: "text-amber-400",
+    hoverColor: "hover:text-amber-300",
+  },
+  {
+    type: FLAG,
+    label: "Flag",
+    markedLabel: "Flagged",
+    icon: <FlagIcon />,
+    markedIcon: <FlagIcon filled />,
+    markedColor: "text-red-500",
+    hoverColor: "hover:text-red-400",
+  },
+  {
+    type: STUCK,
+    label: "Mark as stuck",
+    markedLabel: "Marked as stuck",
+    icon: <QuestionMarkCircledIcon />,
+    markedIcon: (
+      <QuestionMarkCircledIcon className="rounded-full bg-blue-500 text-white" />
+    ),
+    markedColor: "text-blue-500",
+    hoverColor: "hover:text-blue-400",
+  },
+];
+
+// Rendered only while the tooltip is open, so the time is always current.
+function MarkedTime({ label, markedAt }) {
+  return `${label} ${timeAgo(markedAt)}`;
 }
 
 export default function ProblemMarks({ problemKey, mark, onToggle }) {
-  const isStarred = mark === STAR;
-  const isFlagged = mark === FLAG;
-
   return (
     <span className="inline-flex">
-      <MarkButton
-        label={isStarred ? "Unstar problem" : "Star problem"}
-        isOn={isStarred}
-        onToggle={() => onToggle(problemKey, STAR)}
-        onColor="text-amber-400"
-        hoverColor="hover:text-amber-300"
-      >
-        {isStarred ? <StarFilledIcon /> : <StarIcon />}
-      </MarkButton>
-      <MarkButton
-        label={isFlagged ? "Unflag problem" : "Flag problem"}
-        isOn={isFlagged}
-        onToggle={() => onToggle(problemKey, FLAG)}
-        onColor="text-red-500"
-        hoverColor="hover:text-red-400"
-      >
-        <FlagIcon filled={isFlagged} />
-      </MarkButton>
+      {MARK_BUTTONS.map((button) => {
+        const isOn = mark?.type === button.type;
+
+        return (
+          <Tooltip
+            key={button.type}
+            disableHoverableContent
+            content={
+              isOn ? (
+                <MarkedTime
+                  label={button.markedLabel}
+                  markedAt={mark.markedAt}
+                />
+              ) : (
+                button.label
+              )
+            }
+          >
+            <button
+              type="button"
+              aria-label={button.label}
+              aria-pressed={isOn}
+              onClick={() => onToggle(problemKey, button.type)}
+              className={`inline-flex h-6 w-6 items-center justify-center rounded transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400 ${
+                isOn ? button.markedColor : "text-[#555]"
+              } ${button.hoverColor}`}
+            >
+              {isOn ? button.markedIcon : button.icon}
+            </button>
+          </Tooltip>
+        );
+      })}
     </span>
   );
 }
