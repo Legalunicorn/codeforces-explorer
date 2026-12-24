@@ -33,7 +33,7 @@ export default function TagPicker({
           <DropdownMenu.Trigger>
             <button
               aria-label={`${label} tags`}
-              className="flex items-center gap-1 rounded bg-[#1e1e1e] px-2 py-1 text-xs font-medium text-[#999] ring-1 ring-[#333] transition-colors hover:text-white"
+              className="flex items-center gap-1 rounded bg-gray-3 px-2 py-1 text-xs font-medium text-gray-11 ring-1 ring-gray-6 transition-colors hover:text-gray-12"
             >
               <PlusIcon width={10} height={10} />
               Add

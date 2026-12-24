@@ -16,7 +16,7 @@ export default function OptionButtons({ title, options, selected, onChange }) {
             className={`rounded px-3 py-1.5 text-xs font-semibold ring-1 transition-all duration-100 ${
               selected === value
                 ? `text-white ${color}`
-                : "bg-[#1e1e1e] text-[#777] ring-[#333] hover:text-white"
+                : "bg-gray-3 text-gray-11 ring-gray-6 hover:text-gray-12"
             }`}
           >
             {label}

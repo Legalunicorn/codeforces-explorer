@@ -185,7 +185,7 @@ export default function Problemset() {
             {maskTags ? "Tags hidden" : "Hide tags"}
           </Button>
 
-          <span className="text-xs text-[#666]">
+          <span className="text-xs text-gray-11">
             {filtered.length.toLocaleString()} problems
           </span>
         </div>

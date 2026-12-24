@@ -18,7 +18,7 @@ function CensoredRating() {
         display: "inline-block",
         width: "2.5rem",
         height: "0.85em",
-        backgroundColor: "#333",
+        backgroundColor: "var(--gray-5)",
         borderRadius: "3px",
         verticalAlign: "middle",
       }}
@@ -31,7 +31,7 @@ function Tag({ name }) {
     <Code
       color="gray"
       variant="ghost"
-      className="mx-1 border-[0.3px] border-[#363a3f]"
+      className="mx-1 border-[0.3px] border-gray-6"
       style={{ padding: "1px 4px", whiteSpace: "nowrap" }}
     >
       {name}
@@ -53,11 +53,11 @@ export default function ProblemRow({
   return (
     <tr
       style={{
-        color: "#888888",
-        opacity: isDone ? 0.55 : 1,
+        color: "var(--gray-11)",
+        opacity: isDone ? 0.7 : 1,
         backgroundColor: rowBackground(isDone, mark),
         transition: "opacity 0.15s ease, background-color 0.15s ease",
-        borderBottom: "1px solid #1e2025",
+        borderBottom: "1px solid var(--gray-4)",
       }}
     >
       <td style={{ ...CELL_STYLE, padding: "5px 4px" }}>
@@ -70,7 +70,9 @@ export default function ProblemRow({
       <td style={{ ...CELL_STYLE, fontSize: ".8rem" }}>{rowNumber}</td>
       <td style={{ ...CELL_STYLE, padding: "5px 4px" }}>
         {isDone && (
-          <span style={{ color: "#22c55e", fontSize: 13, fontWeight: 700 }}>
+          <span
+            style={{ color: "var(--green-11)", fontSize: 13, fontWeight: 700 }}
+          >
             ✓
           </span>
         )}
@@ -87,7 +89,7 @@ export default function ProblemRow({
         </Link>
       </td>
       <td style={{ ...CELL_STYLE, whiteSpace: "nowrap" }}>
-        <Link href={href} target="_blank" style={{ color: "#888888" }}>
+        <Link href={href} target="_blank" style={{ color: "var(--gray-11)" }}>
           {problem.contestId}
           {problem.index}
         </Link>

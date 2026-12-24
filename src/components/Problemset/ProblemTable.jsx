@@ -64,8 +64,13 @@ export default function ProblemTable({
         </colgroup>
 
         <thead>
-          <tr style={{ color: "#cccccc", borderBottom: "1px solid #363a3f" }}>
-            <HeaderCell title="Starred and flagged problems" padding="6px 4px">
+          <tr
+            style={{
+              color: "var(--gray-12)",
+              borderBottom: "1px solid var(--gray-6)",
+            }}
+          >
+            <HeaderCell title="Your marks" padding="6px 4px">
               ★
             </HeaderCell>
             <HeaderCell>No.</HeaderCell>
@@ -93,7 +98,9 @@ export default function ProblemTable({
                 onSelect={(dir) => onSort("solvedCount", dir)}
               />
             </HeaderCell>
-            <HeaderCell color={maskTags ? "#444" : "#cccccc"}>Tags</HeaderCell>
+            <HeaderCell color={maskTags ? "var(--gray-9)" : "var(--gray-12)"}>
+              Tags
+            </HeaderCell>
           </tr>
         </thead>
 

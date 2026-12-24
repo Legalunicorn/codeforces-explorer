@@ -85,7 +85,7 @@ export default function ProblemMarks({ problemKey, mark, onToggle }) {
               aria-pressed={isOn}
               onClick={() => onToggle(problemKey, button.type)}
               className={`inline-flex h-6 w-6 items-center justify-center rounded transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400 ${
-                isOn ? button.markedColor : "text-[#555]"
+                isOn ? button.markedColor : "text-gray-9"
               } ${button.hoverColor}`}
             >
               {isOn ? button.markedIcon : button.icon}

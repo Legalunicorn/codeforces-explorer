@@ -54,8 +54,8 @@ export default function TableSubmissions({
       </div>
       <Table.Root size="1">
         <Table.Header>
-          <Table.Row style={{ color: "#cccccc" }}>
-            <Table.ColumnHeaderCell title="Starred and flagged problems">
+          <Table.Row style={{ color: "var(--gray-12)" }}>
+            <Table.ColumnHeaderCell title="Your marks">
               ★
             </Table.ColumnHeaderCell>
             <Table.ColumnHeaderCell>No.</Table.ColumnHeaderCell>
@@ -95,12 +95,12 @@ export default function TableSubmissions({
             <Table.ColumnHeaderCell>Division</Table.ColumnHeaderCell>
             {/* Tags column always present — header label changes when masked */}
             <Table.ColumnHeaderCell>
-              {maskTags ? <span className="text-[#555]">Tags</span> : "Tags"}
+              {maskTags ? <span className="text-gray-9">Tags</span> : "Tags"}
             </Table.ColumnHeaderCell>
           </Table.Row>
         </Table.Header>
 
-        <Table.Body style={{ color: "#888888" }}>
+        <Table.Body style={{ color: "var(--gray-11)" }}>
           {page.map((it, index) => {
             const done = isSolved(it);
             const mark = getMark(`${it.contestId}-${it.index}`);
@@ -109,8 +109,8 @@ export default function TableSubmissions({
               <Table.Row
                 key={it.id}
                 style={{
-                  color: "#888888",
-                  opacity: done ? 0.55 : 1,
+                  color: "var(--gray-11)",
+                  opacity: done ? 0.7 : 1,
                   backgroundColor: rowBackground(done, mark),
                   transition: "opacity 0.15s ease, background-color 0.15s ease",
                 }}
@@ -130,7 +130,7 @@ export default function TableSubmissions({
                   {done && (
                     <span
                       style={{
-                        color: "#22c55e",
+                        color: "var(--green-11)",
                         fontSize: 13,
                         fontWeight: 700,
                       }}
@@ -161,7 +161,7 @@ export default function TableSubmissions({
                         display: "inline-block",
                         width: "2.5rem",
                         height: "0.85em",
-                        backgroundColor: "#333",
+                        backgroundColor: "var(--gray-5)",
                         borderRadius: "3px",
                         verticalAlign: "middle",
                       }}
@@ -175,7 +175,7 @@ export default function TableSubmissions({
 
                 <Table.Cell>
                   <Link
-                    style={{ color: "#888888", whiteSpace: "nowrap" }}
+                    style={{ color: "var(--gray-11)", whiteSpace: "nowrap" }}
                     target="_blank"
                     href={
                       it.contestId > 10000
@@ -197,7 +197,7 @@ export default function TableSubmissions({
                           key={tag + it.id + ix}
                           color="gray"
                           variant="ghost"
-                          className="mx-1 text-nowrap border-[0.3px] border-[#363a3f]"
+                          className="mx-1 text-nowrap border-[0.3px] border-gray-6"
                           style={{ padding: "1px 4px" }}
                         >
                           {tag}

@@ -73,7 +73,7 @@ export default function SearchBar() {
     const trimmed = text.trim();
     if (trimmed === "") {
       toast.error("Invalid search query", {
-        icon: <MagnifyingGlassIcon height="16" width="16" color="#ffffff" />,
+        icon: <MagnifyingGlassIcon height="16" width="16" />,
         description: "Please enter a valid search query",
       });
       return;
@@ -93,7 +93,7 @@ export default function SearchBar() {
       const problem = extractIdAndIndex(trimmed);
       if (problem === null) {
         toast.error("Invalid search query", {
-          icon: <MagnifyingGlassIcon height="16" width="16" color="#ffffff" />,
+          icon: <MagnifyingGlassIcon height="16" width="16" />,
           description: "Please enter a valid search query",
         });
         return;
