@@ -67,6 +67,7 @@ export default function ProblemMarks({ problemKey, mark, onToggle }) {
         return (
           <Tooltip
             key={button.type}
+            disableHoverableContent
             content={
               isOn ? (
                 <MarkedTime
