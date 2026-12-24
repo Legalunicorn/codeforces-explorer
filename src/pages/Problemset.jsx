@@ -22,6 +22,7 @@ import {
   DEFAULT_PAGE_SIZE,
   readProblemsetUrlState,
 } from "../utils/problemsetUrlState";
+import { loadSort, saveSort } from "../utils/savedSort";
 import { EyeNoneIcon, EyeOpenIcon } from "@radix-ui/react-icons";
 
 export default function Problemset() {
@@ -47,19 +48,20 @@ export default function Problemset() {
     dispatch(fetchProblems());
   }, [dispatch]);
 
-  const [sortField, setSortField] = useState(urlState.sortField);
-  const [sortDir, setSortDir] = useState(urlState.sortDir);
-  const [orderDir, setOrderDir] = useState(urlState.orderDir);
+  const [sort, setSort] = useState(() => urlState.sort ?? loadSort());
+  const { sortField, sortDir, orderDir } = sort;
 
-  function setSort(field, dir) {
-    setSortField(field);
-    setSortDir(dir);
+  function changeSort(nextSort) {
+    setSort(nextSort);
+    saveSort(nextSort);
   }
 
-  function setOrder(dir) {
-    setOrderDir(dir);
-    setSortField(null);
-    setSortDir("default");
+  function sortByField(field, dir) {
+    changeSort({ sortField: field, sortDir: dir, orderDir });
+  }
+
+  function changeOrder(dir) {
+    changeSort({ sortField: null, sortDir: "default", orderDir: dir });
   }
 
   const matching = useMemo(
@@ -92,13 +94,11 @@ export default function Problemset() {
   );
 
   // Query parameters override local storage, so a copied URL always restores
-  // the same shared view. When no filter parameters exist, the saved filters
-  // remain the backwards-compatible fallback.
+  // the same shared view. A URL without parameters uses the saved filters and
+  // sort order.
   useEffect(() => {
     if (hasAppliedUrlState.current) skipUrlSync.current = true;
-    setSortField(urlState.sortField);
-    setSortDir(urlState.sortDir);
-    setOrderDir(urlState.orderDir);
+    setSort(urlState.sort ?? loadSort());
     setPageSize(urlState.pageSize);
     setPageNo(urlState.pageNo);
     if (urlState.filters) dispatch(setFilters(urlState.filters));
@@ -207,8 +207,8 @@ export default function Problemset() {
         onToggleMark={toggleMark}
         sortField={sortField}
         sortDir={sortDir}
-        onSort={setSort}
-        onOrder={setOrder}
+        onSort={sortByField}
+        onOrder={changeOrder}
         maskRating={maskRating}
         maskTags={maskTags}
       />
