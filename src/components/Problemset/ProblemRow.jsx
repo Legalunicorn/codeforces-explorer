@@ -1,7 +1,7 @@
 import { Code, Link } from "@radix-ui/themes";
 import { problemUrl } from "../../utils/problemUrl";
 import { ratingColor } from "../../utils/ratingColor";
-import { rowBackground } from "../../utils/rowBackground";
+import { rowBackground, SOLVED_ROW_CLASS } from "../../utils/rowBackground";
 import CensoredTag from "../CensoredTag";
 import ProblemMarks from "../ProblemMarks";
 
@@ -52,9 +52,9 @@ export default function ProblemRow({
 
   return (
     <tr
+      className={isDone ? SOLVED_ROW_CLASS : ""}
       style={{
         color: "var(--gray-11)",
-        opacity: isDone ? 0.7 : 1,
         backgroundColor: rowBackground(isDone, mark),
         transition: "opacity 0.15s ease, background-color 0.15s ease",
         borderBottom: "1px solid var(--gray-4)",
