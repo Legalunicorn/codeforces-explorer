@@ -9,8 +9,8 @@ const cellBase = {
   width: PROBLEM_COLUMN_WIDTH,
   minWidth: PROBLEM_COLUMN_WIDTH,
   maxWidth: PROBLEM_COLUMN_WIDTH,
-  borderRight: "1px solid #1e2025",
-  borderBottom: "1px solid #1e2025",
+  borderRight: "1px solid var(--gray-4)",
+  borderBottom: "1px solid var(--gray-4)",
   verticalAlign: "middle",
   overflow: "hidden",
 };
@@ -24,10 +24,10 @@ function ProblemCell({ problem, isSolved, maskRatings }) {
       : `https://codeforces.com/problemset/problem/${problem.contestId}/${problem.index}`;
   const solved = isSolved(problem);
   const color = solved
-    ? "#4ade80"
+    ? "var(--green-11)"
     : !maskRatings && problem.rating
       ? ratingColor(problem.rating)
-      : "#c9d1d9";
+      : "var(--gray-12)";
 
   return (
     <td
@@ -76,7 +76,7 @@ function ProblemCell({ problem, isSolved, maskRatings }) {
                 display: "inline-block",
                 width: "2rem",
                 height: "0.55em",
-                backgroundColor: "#2a2a2a",
+                backgroundColor: "var(--gray-4)",
                 borderRadius: 3,
               }}
             />
@@ -112,10 +112,10 @@ function ProblemsCell({ problems, isSolved, maskRatings }) {
         {problems.map((problem, index) => {
           const solved = isSolved(problem);
           const color = solved
-            ? "#4ade80"
+            ? "var(--green-11)"
             : !maskRatings && problem.rating
               ? ratingColor(problem.rating)
-              : "#c9d1d9";
+              : "var(--gray-12)";
           return (
             <div
               key={problem.index}
@@ -124,7 +124,7 @@ function ProblemsCell({ problems, isSolved, maskRatings }) {
                 minWidth: 0,
                 overflow: "hidden",
                 padding: "7px 6px",
-                borderLeft: index > 0 ? "1px solid #1e2025" : "none",
+                borderLeft: index > 0 ? "1px solid var(--gray-4)" : "none",
                 backgroundColor: solved
                   ? "rgba(34,197,94,0.12)"
                   : "transparent",
@@ -189,13 +189,13 @@ function ContestRow({
           width: NO_COLUMN_WIDTH,
           minWidth: NO_COLUMN_WIDTH,
           maxWidth: NO_COLUMN_WIDTH,
-          borderRight: "1px solid #1e2025",
-          borderBottom: "1px solid #1e2025",
-          backgroundColor: "#0a0b0c",
+          borderRight: "1px solid var(--gray-4)",
+          borderBottom: "1px solid var(--gray-4)",
+          backgroundColor: "var(--gray-1)",
           padding: "7px 4px",
           textAlign: "center",
           fontSize: ".7rem",
-          color: "#444",
+          color: "var(--gray-11)",
           position: "sticky",
           left: 0,
           zIndex: 1,
@@ -208,9 +208,9 @@ function ContestRow({
           width: CONTEST_COLUMN_WIDTH,
           minWidth: CONTEST_COLUMN_WIDTH,
           maxWidth: CONTEST_COLUMN_WIDTH,
-          borderRight: "1px solid #1e2025",
-          borderBottom: "1px solid #1e2025",
-          backgroundColor: "#0a0b0c",
+          borderRight: "1px solid var(--gray-4)",
+          borderBottom: "1px solid var(--gray-4)",
+          backgroundColor: "var(--gray-1)",
           padding: "7px 10px",
           verticalAlign: "top",
           position: "sticky",
@@ -225,15 +225,15 @@ function ContestRow({
           className="group block"
         >
           <span
-            className="block text-[.76rem] font-semibold leading-snug text-[#bbb] transition group-hover:text-white group-hover:underline"
+            className="block text-[.76rem] font-semibold leading-snug text-gray-12 transition group-hover:text-gray-12 group-hover:underline"
             title={contest.name}
           >
             {shortContestName(contest.name)}
           </span>
           <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-            <span className="text-[.6rem] text-[#3a3a3a]">#{contest.id}</span>
+            <span className="text-[.6rem] text-gray-10">#{contest.id}</span>
             {contest.startTimeSeconds > 0 && (
-              <span className="text-[.6rem] text-[#3a3a3a]">
+              <span className="text-[.6rem] text-gray-10">
                 {new Date(contest.startTimeSeconds * 1000).toLocaleDateString(
                   "en-US",
                   { year: "numeric", month: "short" },
@@ -243,7 +243,7 @@ function ContestRow({
           </div>
           {solvedCount > 0 && (
             <div className="mt-1">
-              <span className="text-[.65rem] font-bold text-[#4ade80]">
+              <span className="text-[.65rem] font-bold text-green-11">
                 {solvedCount}/{problems.length} solved
               </span>
             </div>
@@ -271,19 +271,19 @@ export default function ContestTable({
 }) {
   const columnCount = 26;
   const headerCellStyle = {
-    borderRight: "1px solid #1e2025",
-    borderBottom: "1px solid #1e2025",
+    borderRight: "1px solid var(--gray-4)",
+    borderBottom: "1px solid var(--gray-4)",
     padding: "5px 8px",
     textAlign: "left",
     fontSize: ".72rem",
     fontWeight: 700,
-    color: "#555",
-    backgroundColor: "#0d0e10",
+    color: "var(--gray-11)",
+    backgroundColor: "var(--gray-2)",
     whiteSpace: "nowrap",
   };
 
   return (
-    <div className="overflow-x-auto rounded border border-[#1e2025]">
+    <div className="overflow-x-auto rounded border border-gray-4">
       <table
         style={{
           borderCollapse: "collapse",
@@ -341,7 +341,7 @@ export default function ContestTable({
                 style={{
                   padding: "32px",
                   textAlign: "center",
-                  color: "#444",
+                  color: "var(--gray-11)",
                   fontSize: ".85rem",
                 }}
               >

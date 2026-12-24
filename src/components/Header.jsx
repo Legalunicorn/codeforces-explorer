@@ -1,5 +1,6 @@
 // src/components/Header.jsx
 import SearchBar from "./SearchBar";
+import { SELECTED_COLORS } from "../utils/selectedColors";
 import header from "../assets/header2.png";
 import { Link, NavLink } from "react-router-dom";
 import {
@@ -42,7 +43,7 @@ export default function Header({ theme, toggleTheme }) {
           <span>explorer.</span>
         </Link>
 
-        <DividerVerticalIcon width={20} height={20} color="#ffffff40" />
+        <DividerVerticalIcon width={20} height={20} className="text-gray-7" />
 
         {/* Nav links */}
         <nav className="flex items-center gap-x-1">
@@ -52,8 +53,8 @@ export default function Header({ theme, toggleTheme }) {
             className={({ isActive }) =>
               `rounded px-2 py-1 text-xs font-medium transition-all duration-150 ${
                 isActive
-                  ? "bg-[#1e3a5c] text-white"
-                  : "text-[#666] hover:bg-[#70707020] hover:text-[#aaa]"
+                  ? SELECTED_COLORS.indigo
+                  : "text-gray-11 hover:bg-[#70707020] hover:text-gray-12"
               }`
             }
           >
@@ -64,8 +65,8 @@ export default function Header({ theme, toggleTheme }) {
             className={({ isActive }) =>
               `rounded px-2 py-1 text-xs font-medium transition-all duration-150 ${
                 isActive
-                  ? "bg-[#1e3a5c] text-white"
-                  : "text-[#666] hover:bg-[#70707020] hover:text-[#aaa]"
+                  ? SELECTED_COLORS.indigo
+                  : "text-gray-11 hover:bg-[#70707020] hover:text-gray-12"
               }`
             }
           >
@@ -73,7 +74,7 @@ export default function Header({ theme, toggleTheme }) {
           </NavLink>
         </nav>
 
-        <DividerVerticalIcon width={20} height={20} color="#ffffff40" />
+        <DividerVerticalIcon width={20} height={20} className="text-gray-7" />
 
         <Button color="gray" variant="ghost" size={"1"}>
           <a
@@ -108,15 +109,15 @@ export default function Header({ theme, toggleTheme }) {
           <div
             className="
               pointer-events-none absolute -bottom-10 right-0 z-50
-              whitespace-nowrap rounded bg-[#1c1c1c] px-2.5 py-1.5
-              text-xs text-[#ccc] shadow-lg ring-1 ring-[#333]
+              whitespace-nowrap rounded bg-gray-2 px-2.5 py-1.5
+              text-xs text-gray-12 shadow-lg ring-1 ring-gray-6
               opacity-0 transition-opacity duration-150
               group-focus-within:opacity-0 group-hover:opacity-100
             "
           >
             Enter one or more handles separated by commas
             <br />
-            <span className="text-[#888]">e.g. tourist, Benq, Um_nik</span>
+            <span className="text-gray-11">e.g. tourist, Benq, Um_nik</span>
           </div>
 
           <div
@@ -124,20 +125,20 @@ export default function Header({ theme, toggleTheme }) {
               flex items-center gap-1 rounded border px-2 py-1 transition-all duration-150
               ${
                 hasHandles
-                  ? "border-indigo-500 bg-indigo-950/40"
-                  : "border-[#43484e] bg-transparent hover:border-[#666]"
+                  ? "border-indigo-500 bg-indigo-3"
+                  : "border-gray-7 bg-transparent hover:border-gray-9"
               }
-              focus-within:border-indigo-500 focus-within:bg-indigo-950/40
+              focus-within:border-indigo-500 focus-within:bg-indigo-3
             `}
           >
             <PersonIcon
               width={13}
               height={13}
-              className={hasHandles ? "text-indigo-400" : "text-[#666]"}
+              className={hasHandles ? "text-indigo-400" : "text-gray-11"}
             />
             <input
               ref={inputRef}
-              className="w-36 bg-transparent text-[.78rem] text-white outline-none placeholder:text-[#555]"
+              className="w-36 bg-transparent text-[.78rem] text-gray-12 outline-none placeholder:text-gray-10"
               placeholder="handle1, handle2, …"
               value={input}
               onChange={(e) => setInput(e.target.value)}
@@ -152,7 +153,7 @@ export default function Header({ theme, toggleTheme }) {
 
             {/* Loading indicator */}
             {isLoading && (
-              <span className="text-[10px] text-[#666]">…</span>
+              <span className="text-[10px] text-gray-11">…</span>
             )}
 
             {/* Handle count badge */}
@@ -169,7 +170,7 @@ export default function Header({ theme, toggleTheme }) {
             {hasHandles && !isLoading && (
               <button
                 onClick={handleClear}
-                className="ml-0.5 rounded p-0.5 text-[#555] transition hover:text-rose-400"
+                className="ml-0.5 rounded p-0.5 text-gray-11 transition hover:text-rose-400"
                 tabIndex={-1}
                 title="Clear all handles"
               >

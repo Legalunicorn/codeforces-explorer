@@ -100,7 +100,7 @@ export default function RatingLineChart() {
 
   return (
     <div className="h-96 w-[100%]">
-      <div className="border-b border-[#2e3135] pb-2 font-spaceMono font-medium">
+      <div className="border-b border-gray-5 pb-2 font-spaceMono font-medium">
         # Rating v/s Problems Solved Chart
       </div>
       <ResponsiveContainer

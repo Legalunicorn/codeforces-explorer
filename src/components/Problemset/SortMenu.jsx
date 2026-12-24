@@ -25,13 +25,13 @@ export default function SortMenu({ label, activeDir, onSelect }) {
           Default
         </DropdownMenu.Item>
         <DropdownMenu.Item
-          shortcut={<ArrowDownIcon />}
+          shortcut={<ArrowUpIcon />}
           onClick={() => onSelect("asc")}
         >
           Ascending
         </DropdownMenu.Item>
         <DropdownMenu.Item
-          shortcut={<ArrowUpIcon />}
+          shortcut={<ArrowDownIcon />}
           onClick={() => onSelect("desc")}
         >
           Descending

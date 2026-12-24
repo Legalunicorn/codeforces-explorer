@@ -194,13 +194,13 @@ export default function SolutionsTable({
                     Default
                   </DropdownMenu.Item>
                   <DropdownMenu.Item
-                    shortcut={<ArrowDownIcon />}
+                    shortcut={<ArrowUpIcon />}
                     onClick={sortAsc}
                   >
                     Ascending
                   </DropdownMenu.Item>
                   <DropdownMenu.Item
-                    shortcut={<ArrowUpIcon />}
+                    shortcut={<ArrowDownIcon />}
                     onClick={sortDesc}
                   >
                     Descending
@@ -267,13 +267,13 @@ export default function SolutionsTable({
                     Default
                   </DropdownMenu.Item>
                   <DropdownMenu.Item
-                    shortcut={<ArrowDownIcon />}
+                    shortcut={<ArrowUpIcon />}
                     onClick={sortByExecTimeAsc}
                   >
                     Ascending
                   </DropdownMenu.Item>
                   <DropdownMenu.Item
-                    shortcut={<ArrowUpIcon />}
+                    shortcut={<ArrowDownIcon />}
                     onClick={sortByExecTimeDesc}
                   >
                     Descending
@@ -287,7 +287,7 @@ export default function SolutionsTable({
 
         <Table.Body className="">
           {page.map((it, index) => (
-            <Table.Row key={it.id} style={{ color: "#888888" }}>
+            <Table.Row key={it.id} style={{ color: "var(--gray-11)" }}>
               <Table.Cell>{pageNo * pageSize + index + 1}</Table.Cell>
               <Table.RowHeaderCell>
                 <Link
