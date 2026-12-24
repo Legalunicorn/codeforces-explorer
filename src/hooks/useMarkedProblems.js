@@ -7,29 +7,52 @@ const CHANGE_EVENT = "cfe-marked-problems-change";
 export const STAR = "star";
 export const FLAG = "flag";
 
+function write(marks) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(marks));
+  } catch {}
+}
+
+function isOldMark(mark) {
+  return mark === true || typeof mark === "string";
+}
+
+// Older versions saved only the mark, as "star", "flag" or true for a star.
+// Those have no date, so they count as marked now.
+function addMissingDates(marks) {
+  const entries = Object.entries(marks);
+  if (!entries.some(([, mark]) => isOldMark(mark))) return marks;
+
+  const markedAt = Date.now();
+  const dated = Object.fromEntries(
+    entries.map(([key, mark]) => [
+      key,
+      isOldMark(mark) ? { type: mark === true ? STAR : mark, markedAt } : mark,
+    ]),
+  );
+  write(dated);
+  return dated;
+}
+
 function load() {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    return addMissingDates(
+      JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"),
+    );
   } catch {
     return {};
   }
 }
 
 function save(marks) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(marks));
-    window.dispatchEvent(new Event(CHANGE_EVENT));
-  } catch {}
-}
-
-// Stars saved before flags existed are stored as true.
-function readMark(value) {
-  return value === true ? STAR : value;
+  write(marks);
+  window.dispatchEvent(new Event(CHANGE_EVENT));
 }
 
 /**
- * Returns [getMark, toggleMark]. A problem has one mark at most, so starring a
- * flagged problem removes its flag and the other way round.
+ * Returns [getMark, toggleMark]. A mark is { type, markedAt }, with markedAt in
+ * milliseconds. A problem has one mark at most, so a new mark replaces the old
+ * one and its date.
  * problemKey convention: `${contestId}-${index}`, for example "1480-C".
  */
 export function useMarkedProblems() {
@@ -48,12 +71,12 @@ export function useMarkedProblems() {
     };
   }, []);
 
-  const getMark = useCallback((key) => readMark(marks[key]), [marks]);
+  const getMark = useCallback((key) => marks[key], [marks]);
 
-  const toggleMark = useCallback((key, mark) => {
+  const toggleMark = useCallback((key, type) => {
     const next = load();
-    if (readMark(next[key]) === mark) delete next[key];
-    else next[key] = mark;
+    if (next[key]?.type === type) delete next[key];
+    else next[key] = { type, markedAt: Date.now() };
     save(next);
     setMarks(next);
   }, []);
@@ -62,9 +85,9 @@ export function useMarkedProblems() {
 }
 
 const MARK_MATCHERS = {
-  starred: (mark) => mark === STAR,
-  flagged: (mark) => mark === FLAG,
-  unflagged: (mark) => mark !== FLAG,
+  starred: (mark) => mark?.type === STAR,
+  flagged: (mark) => mark?.type === FLAG,
+  unflagged: (mark) => mark?.type !== FLAG,
 };
 
 /**

@@ -33,8 +33,8 @@ function MarkButton({ label, isOn, onToggle, onColor, hoverColor, children }) {
 }
 
 export default function ProblemMarks({ problemKey, mark, onToggle }) {
-  const isStarred = mark === STAR;
-  const isFlagged = mark === FLAG;
+  const isStarred = mark?.type === STAR;
+  const isFlagged = mark?.type === FLAG;
 
   return (
     <span className="inline-flex">

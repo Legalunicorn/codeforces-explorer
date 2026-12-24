@@ -7,5 +7,5 @@ const MARK_BACKGROUNDS = {
 
 export function rowBackground(isDone, mark) {
   if (isDone) return "rgba(34, 197, 94, 0.07)";
-  return MARK_BACKGROUNDS[mark] ?? "transparent";
+  return MARK_BACKGROUNDS[mark?.type] ?? "transparent";
 }
