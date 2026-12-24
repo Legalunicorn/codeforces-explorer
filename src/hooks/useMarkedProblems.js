@@ -6,6 +6,7 @@ const CHANGE_EVENT = "cfe-marked-problems-change";
 
 export const STAR = "star";
 export const FLAG = "flag";
+export const STUCK = "stuck";
 
 function write(marks) {
   try {
@@ -87,11 +88,12 @@ export function useMarkedProblems() {
 const MARK_MATCHERS = {
   starred: (mark) => mark?.type === STAR,
   flagged: (mark) => mark?.type === FLAG,
+  stuck: (mark) => mark?.type === STUCK,
   unflagged: (mark) => mark?.type !== FLAG,
 };
 
 /**
- * Applies the star and flag filter. Without one it returns the same array, so
+ * Applies the marks filter. Without one it returns the same array, so
  * marking a row does not rebuild the table.
  */
 export function useMarkFilter(problems, markFilter, getMark) {
