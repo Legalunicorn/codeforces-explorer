@@ -11,7 +11,13 @@ const UNPAGINATED_PAGE_SIZE = 100000;
 const SORT_FIELDS = new Set(["rating", "solvedCount"]);
 const SORT_DIRECTIONS = new Set(["asc", "desc"]);
 const SOLVE_STATUSES = new Set(["all", "solved", "attempted", "unsolved"]);
-const MARK_FILTERS = new Set(["all", "starred", "flagged", "unflagged"]);
+const MARK_FILTERS = new Set([
+  "all",
+  "starred",
+  "flagged",
+  "stuck",
+  "unflagged",
+]);
 const FILTER_PARAMETERS = [
   "filters",
   "min",

@@ -45,6 +45,7 @@ const MARK_OPTIONS = [
     label: "⚑ Flagged",
     color: "bg-[#5c1a1a] ring-[#8a2d2d]",
   },
+  { value: "stuck", label: "? Stuck", color: "bg-[#1d4ed8] ring-[#3b82f6]" },
   {
     value: "unflagged",
     label: "Hide flagged",
@@ -125,7 +126,7 @@ export default function FilterModal({ filteredCount, totalCount }) {
           )}
 
           <OptionButtons
-            title="Stars and Flags"
+            title="Marks"
             options={MARK_OPTIONS}
             selected={draft.markFilter}
             onChange={(markFilter) => updateDraft({ markFilter })}
