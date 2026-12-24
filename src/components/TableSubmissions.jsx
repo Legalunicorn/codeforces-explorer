@@ -78,13 +78,13 @@ export default function TableSubmissions({
                     Default
                   </DropdownMenu.Item>
                   <DropdownMenu.Item
-                    shortcut={<ArrowDownIcon />}
+                    shortcut={<ArrowUpIcon />}
                     onClick={() => setSortDir("asc")}
                   >
                     Ascending
                   </DropdownMenu.Item>
                   <DropdownMenu.Item
-                    shortcut={<ArrowUpIcon />}
+                    shortcut={<ArrowDownIcon />}
                     onClick={() => setSortDir("desc")}
                   >
                     Descending

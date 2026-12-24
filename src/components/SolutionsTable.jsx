@@ -194,13 +194,13 @@ export default function SolutionsTable({
                     Default
                   </DropdownMenu.Item>
                   <DropdownMenu.Item
-                    shortcut={<ArrowDownIcon />}
+                    shortcut={<ArrowUpIcon />}
                     onClick={sortAsc}
                   >
                     Ascending
                   </DropdownMenu.Item>
                   <DropdownMenu.Item
-                    shortcut={<ArrowUpIcon />}
+                    shortcut={<ArrowDownIcon />}
                     onClick={sortDesc}
                   >
                     Descending
@@ -267,13 +267,13 @@ export default function SolutionsTable({
                     Default
                   </DropdownMenu.Item>
                   <DropdownMenu.Item
-                    shortcut={<ArrowDownIcon />}
+                    shortcut={<ArrowUpIcon />}
                     onClick={sortByExecTimeAsc}
                   >
                     Ascending
                   </DropdownMenu.Item>
                   <DropdownMenu.Item
-                    shortcut={<ArrowUpIcon />}
+                    shortcut={<ArrowDownIcon />}
                     onClick={sortByExecTimeDesc}
                   >
                     Descending
