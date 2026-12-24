@@ -38,12 +38,12 @@ function ContestControls({
           )}
           {maskRatings ? "Ratings hidden" : "Hide ratings"}
         </Button>
-        <span className="text-xs text-[#555]">{contestCount} contests</span>
+        <span className="text-xs text-gray-11">{contestCount} contests</span>
       </div>
-      <div className="flex items-center gap-1 rounded border border-[#2e3135] bg-[#111] px-2 py-1">
-        <MagnifyingGlassIcon width={13} height={13} className="text-[#555]" />
+      <div className="flex items-center gap-1 rounded border border-gray-5 bg-gray-2 px-2 py-1">
+        <MagnifyingGlassIcon width={13} height={13} className="text-gray-11" />
         <input
-          className="w-48 bg-transparent text-xs text-white outline-none placeholder:text-[#444]"
+          className="w-48 bg-transparent text-xs text-gray-12 outline-none placeholder:text-gray-10"
           placeholder="Search contest name or ID…"
           value={search}
           onChange={(event) => onSearchChange(event.target.value)}
@@ -60,7 +60,7 @@ function ContestTabs({ activeTab, onTabChange }) {
         <button
           key={tab.label}
           onClick={() => onTabChange(index)}
-          className={`rounded px-3 py-1 text-xs font-semibold ring-1 transition-all duration-100 ${activeTab === index ? "bg-[#1e3a5c] text-white ring-[#2d5c8a]" : "bg-[#111] text-[#666] ring-[#2e3135] hover:text-[#aaa]"}`}
+          className={`rounded px-3 py-1 text-xs font-semibold ring-1 transition-all duration-100 ${activeTab === index ? "bg-[#1e3a5c] text-white ring-[#2d5c8a]" : "bg-gray-2 text-gray-11 ring-gray-5 hover:text-gray-12"}`}
         >
           {tab.label}
         </button>
@@ -79,11 +79,11 @@ function Pagination({ page, totalPages, onPageChange }) {
           onPageChange((currentPage) => Math.max(0, currentPage - 1))
         }
         disabled={page === 0}
-        className="rounded border border-[#2e3135] px-3 py-1 text-xs text-[#888] transition hover:border-[#555] hover:text-white disabled:opacity-30"
+        className="rounded border border-gray-5 px-3 py-1 text-xs text-gray-11 transition hover:border-gray-9 hover:text-gray-12 disabled:opacity-30"
       >
         ← Prev
       </button>
-      <span className="text-xs text-[#555]">
+      <span className="text-xs text-gray-11">
         {page + 1} / {totalPages}
       </span>
       <button
@@ -93,7 +93,7 @@ function Pagination({ page, totalPages, onPageChange }) {
           )
         }
         disabled={page === totalPages - 1}
-        className="rounded border border-[#2e3135] px-3 py-1 text-xs text-[#888] transition hover:border-[#555] hover:text-white disabled:opacity-30"
+        className="rounded border border-gray-5 px-3 py-1 text-xs text-gray-11 transition hover:border-gray-9 hover:text-gray-12 disabled:opacity-30"
       >
         Next →
       </button>

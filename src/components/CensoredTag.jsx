@@ -6,9 +6,9 @@ export default function CensoredTag() {
         display: "inline-block",
         width: "4rem",
         height: "1.1em",
-        backgroundColor: "#2a2a2a",
+        backgroundColor: "var(--gray-4)",
         borderRadius: "3px",
-        border: "0.3px solid #363a3f",
+        border: "0.3px solid var(--gray-6)",
         margin: "0 2px",
         verticalAlign: "middle",
       }}

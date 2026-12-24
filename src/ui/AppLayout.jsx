@@ -35,7 +35,7 @@ export default function AppLayout({props}) {
             actionButton: "bg-zinc-400",
             cancelButton: "bg-orange-400",
             closeButton: "bg-lime-400",
-            icon: "text-rose-100",
+            icon: "text-rose-500",
           },
         }}
       />

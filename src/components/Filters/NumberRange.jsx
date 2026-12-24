@@ -13,7 +13,7 @@ function NumberInput({ label, value, onChange, maxDigits }) {
         {label}
       </Text>
       <input
-        className="w-20 rounded border border-[#43484e] bg-[#1a1a1a] px-2 py-1 text-center text-sm text-white outline-none transition-colors placeholder:text-[#555] focus:border-indigo-500"
+        className="w-20 rounded border border-gray-7 bg-gray-2 px-2 py-1 text-center text-sm text-gray-12 outline-none transition-colors placeholder:text-gray-10 focus:border-indigo-500"
         inputMode="numeric"
         placeholder="Any"
         value={value ?? ""}

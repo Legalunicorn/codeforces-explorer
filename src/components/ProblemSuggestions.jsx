@@ -14,7 +14,7 @@ export default function ProblemSuggestions({
       aria-label="Matching problems"
       // Keeps focus in the search bar, which would otherwise close the list.
       onMouseDown={(event) => event.preventDefault()}
-      className="absolute left-0 top-full z-50 mt-1 w-full min-w-64 overflow-hidden rounded bg-[#1c1c1c] py-1 text-xs shadow-lg ring-1 ring-[#333]"
+      className="absolute left-0 top-full z-50 mt-1 w-full min-w-64 overflow-hidden rounded bg-gray-2 py-1 text-xs shadow-lg ring-1 ring-gray-6"
     >
       {problems.map((problem, index) => (
         <a
@@ -26,12 +26,12 @@ export default function ProblemSuggestions({
           rel="noreferrer"
           tabIndex={-1}
           onClick={onSelect}
-          className={`flex justify-between gap-3 px-3 py-1.5 text-[#ccc] hover:bg-[#2a2a2a] ${
-            index === activeIndex ? "bg-[#1e3a5c] text-white" : ""
+          className={`flex justify-between gap-3 px-3 py-1.5 text-gray-12 hover:bg-gray-4 ${
+            index === activeIndex ? "bg-indigo-4" : ""
           }`}
         >
           <span className="truncate">{problem.name}</span>
-          <span className="shrink-0 text-[#888]">
+          <span className="shrink-0 text-gray-11">
             {problem.contestId}
             {problem.index}
           </span>

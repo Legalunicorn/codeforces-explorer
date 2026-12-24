@@ -287,7 +287,7 @@ export default function SolutionsTable({
 
         <Table.Body className="">
           {page.map((it, index) => (
-            <Table.Row key={it.id} style={{ color: "#888888" }}>
+            <Table.Row key={it.id} style={{ color: "var(--gray-11)" }}>
               <Table.Cell>{pageNo * pageSize + index + 1}</Table.Cell>
               <Table.RowHeaderCell>
                 <Link

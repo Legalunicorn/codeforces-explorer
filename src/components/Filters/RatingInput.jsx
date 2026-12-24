@@ -39,9 +39,9 @@ export default function RatingInput({
       <Text size="1" color="gray" className="w-6 shrink-0">
         {label}
       </Text>
-      <div className="flex items-center rounded border border-[#43484e] bg-[#1a1a1a] transition-colors focus-within:border-indigo-500">
+      <div className="flex items-center rounded border border-gray-7 bg-gray-2 transition-colors focus-within:border-indigo-500">
         <input
-          className="w-14 bg-transparent px-2 py-1 text-center text-sm text-white outline-none"
+          className="w-14 bg-transparent px-2 py-1 text-center text-sm text-gray-12 outline-none"
           value={raw}
           onChange={(e) => setRaw(e.target.value)}
           onBlur={() => commit(raw)}
@@ -57,17 +57,17 @@ export default function RatingInput({
             }
           }}
         />
-        <div className="flex flex-col border-l border-[#43484e]">
+        <div className="flex flex-col border-l border-gray-7">
           <button
             onClick={() => step(+RATING_STEP)}
-            className="flex items-center justify-center px-1 py-0.5 text-[#888] transition hover:bg-[#2a2a2a] hover:text-white"
+            className="flex items-center justify-center px-1 py-0.5 text-gray-11 transition hover:bg-gray-4 hover:text-gray-12"
             tabIndex={-1}
           >
             <ChevronUpIcon width={12} height={12} />
           </button>
           <button
             onClick={() => step(-RATING_STEP)}
-            className="flex items-center justify-center border-t border-[#43484e] px-1 py-0.5 text-[#888] transition hover:bg-[#2a2a2a] hover:text-white"
+            className="flex items-center justify-center border-t border-gray-7 px-1 py-0.5 text-gray-11 transition hover:bg-gray-4 hover:text-gray-12"
             tabIndex={-1}
           >
             <ChevronDownIcon width={12} height={12} />

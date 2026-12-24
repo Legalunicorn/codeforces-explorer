@@ -59,7 +59,7 @@ export default function Pagination({
     <div
       className={`flex ${
         position ? position : "absolute"
-      } w-fit items-center justify-center rounded-sm border-[1px] border-[#43484e]`}
+      } w-fit items-center justify-center rounded-sm border-[1px] border-gray-7`}
     >
       <IconButton
         size={"1"}
